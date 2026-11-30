@@ -1,0 +1,6 @@
+HO-1 | Under the DPDP Act, what makes a purpose lawful for processing personal data? | dpdpa_2023.pdf | any purpose which is not expressly forbidden by law
+HO-2 | How should a regulated entity carry out the development of a model under the RBI draft? | rbi_model_risk_guidance_draft_2026.pdf | should follow a structured and systematic process
+HO-3 | What must a bank's contracts with third-party model providers cover under the RBI draft? | rbi_model_risk_guidance_draft_2026.pdf | contractual arrangements governing third-party models include provisions
+HO-4 | Which debenture-holder grievances does the listed-entity committee role in LODR cover? | sebi_lodr_2015.pdf | resolving grievances of debenture holders related to creation of charge
+HO-5 | When an acquirer withdraws an open offer, what must it announce and where? | sebi_sast_regulations.pdf | make an announcement in the same newspapers in which the public announcement of the open offer was published
+HO-6 | Under the ICDR rules on further allotment, who remits the monies from the special bank account to the issuer? | sebi_icdr_2018.pdf | the stabilising agent shall remit the monies with respect to the specified securities
