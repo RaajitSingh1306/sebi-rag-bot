@@ -1,0 +1,6 @@
+HO-7 | For what total time must new rules under the DPDP Act sit before both Houses of Parliament? | dpdpa_2023.pdf | for a total period of thirty days which may be comprised in one session
+HO-8 | Can a bank deploy a model that is not recorded in its model inventory under the RBI draft? | rbi_model_risk_guidance_draft_2026.pdf | relied upon, or deployed unless it is part of inventory
+HO-9 | When a promoter is a company, which other companies count as its promoter group because of shareholding? | sebi_icdr_2018.pdf | in which the promoter holds twenty per cent. or more of the equity share capital
+HO-10 | How many days before the AGM must a listed entity upload each subsidiary's audited accounts? | sebi_lodr_2015.pdf | uploaded at least 21 days prior to the date of the annual general meeting
+HO-11 | By when must an acquirer finish buying shares it agreed to under a deal that triggered an open offer? | sebi_sast_regulations.pdf | not later than twenty-six weeks from the expiry of the offer period
+HO-12 | Does the DPDP Act apply to personal data an individual handles for household purposes? | dpdpa_2023.pdf | processed by an individual for any personal or domestic purpose

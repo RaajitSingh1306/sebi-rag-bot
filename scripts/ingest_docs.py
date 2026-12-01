@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import List, Dict, Any
 import pymupdf as fitz
-from sentence_transformers import SentenceTransformer
+# Embeddings use fastembed (ONNX): same model and code path as backend/retriever.py; no PyTorch needed
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams, PointStruct
 
@@ -25,17 +25,65 @@ def get_qdrant_client() -> QdrantClient:
     print("QDRANT_URL/KEY not found; using local persistence at ./qdrant_data")
     return QdrantClient(path="./qdrant_data")
 
+FOOTNOTE_START = re.compile(r"^\d{1,3}\s*(Inserted|Substituted|Omitted|Added|Deleted|Amended|Renumbered|Re-numbered|Ins\.|Subs\.|Vide|Words?|The\s+(words?|figures?|expression|brackets?|symbol|following)|Clause|Sub-?regulation|Regulation|Proviso|Explanation|Item|Rule|Section|Footnote)\b")
+INLINE_MARK = re.compile(r"(?:(?<=\s)|^)\d{1,3}(?=\[)")
+PAGE_LINE = re.compile(r"^Page \d+ of \d+$")
+
+def _doc_body_size(doc) -> float:
+    """Most common font size (by character count) = body text size."""
+    from collections import Counter
+    sizes = Counter()
+    for page in doc:
+        for block in page.get_text("dict")["blocks"]:
+            for line in block.get("lines", []):
+                for span in line["spans"]:
+                    sizes[round(span["size"], 1)] += len(span["text"].strip())
+    return sizes.most_common(1)[0][0] if sizes else 11.0
+
+def _split_footnotes(page, body_size: float):
+    """Return (kept_lines, dropped_lines) for one page.
+    SEBI consolidated PDFs print amendment footnotes, which quote repealed wording, in a smaller
+    font at the bottom of the page. From the first small-font line that looks like a footnote
+    start, every small-font line is dropped. Small digit-only reference marks are removed too."""
+    limit = body_size * 0.92
+    lines = []
+    for block in page.get_text("dict", sort=True)["blocks"]:
+        for line in block.get("lines", []):
+            spans = [s for s in line["spans"] if s["text"].strip()]
+            if spans:
+                size = max(spans, key=lambda s: len(s["text"]))["size"]
+                lines.append((spans, size))
+    start = None
+    for i, (spans, size) in enumerate(lines):
+        text = "".join(s["text"] for s in spans).strip()
+        if size < limit and FOOTNOTE_START.match(text):
+            start = i
+            break
+    kept, dropped = [], []
+    for i, (spans, size) in enumerate(lines):
+        if start is not None and i >= start and size < limit:
+            dropped.append("".join(s["text"] for s in spans).strip())
+            continue
+        body = [s for s in spans if not (re.fullmatch(r"\s*\d{1,3}\s*", s["text"]) and s["size"] < body_size - 2)]
+        text = INLINE_MARK.sub("", "".join(s["text"] for s in body).strip())
+        if text and not PAGE_LINE.match(text):
+            kept.append(text)
+    return kept, dropped
+
 def extract_text_from_pdf(pdf_path: Path) -> List[Dict[str, Any]]:
     """Extract pages from a PDF file preserving paragraphs and page numbers."""
     pages = []
     doc = fitz.open(str(pdf_path))
+    body_size = _doc_body_size(doc)
     for page_idx, page in enumerate(doc):
-        text = page.get_text()
+        kept, dropped = _split_footnotes(page, body_size)
+        text = "\n".join(kept)
         if text.strip():
             pages.append({
                 "page_num": page_idx + 1,
                 "text": text.strip(),
-                "source": pdf_path.name
+                "source": pdf_path.name,
+                "footnote_lines_dropped": len(dropped)
             })
     doc.close()
     return pages
@@ -53,7 +101,7 @@ def _word_safe_tail(text: str, chunk_overlap: int) -> str:
     return tail.strip()
 
 
-def split_text_into_chunks(text: str, chunk_size: int = 512, chunk_overlap: int = 64) -> List[str]:
+def split_text_into_chunks(text: str, chunk_size: int = 512, chunk_overlap: int = 200) -> List[str]:
     """Split text into overlapping chunks using paragraph, sentence, and word boundaries."""
     if len(text) <= chunk_size:
         return [text] if text.strip() else []
@@ -121,8 +169,10 @@ def ingest_directory(data_dir: Path = Path("data")):
 
     print(f"Total chunks across all documents: {len(all_chunks)}")
 
-    print(f"Loading embedding model: {DEFAULT_MODEL} ...")
-    embedder = SentenceTransformer(DEFAULT_MODEL)
+    print(f"Loading embedding model: {DEFAULT_MODEL} (fastembed / ONNX) ...")
+    import numpy as np
+    from fastembed import TextEmbedding
+    embedder = TextEmbedding(model_name=DEFAULT_MODEL)
 
     client = get_qdrant_client()
     collections = [c.name for c in client.get_collections().collections]
@@ -144,7 +194,13 @@ def ingest_directory(data_dir: Path = Path("data")):
     for i in range(0, len(all_chunks), batch_size):
         batch = all_chunks[i:i + batch_size]
         texts = [item["text"] for item in batch]
-        embeddings = embedder.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+        if (i // batch_size) % 10 == 0:
+            print(f"  encoding {i}/{len(all_chunks)} ...")
+        embeddings = []
+        for vec in embedder.embed(texts):
+            vec = np.asarray(vec, dtype="float32")
+            norm = np.linalg.norm(vec)
+            embeddings.append(vec / norm if norm else vec)
 
         points = [
             PointStruct(

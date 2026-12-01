@@ -1,6 +1,6 @@
 """Held-out retrieval eval. Reads eval/heldout_questions.txt (id | question | source pdf | target phrase).
 Usage: python scripts/eval_heldout.py [output.json]   (refuses to overwrite an existing report)"""
-import sys
+import os, sys
 import json
 import hashlib
 import platform
@@ -12,7 +12,7 @@ sys.path.insert(0, ".")
 from backend.retriever import HybridRetriever
 
 K = 5
-CASES_FILE = Path("eval/heldout_questions.txt")
+CASES_FILE = Path(os.environ.get("HELDOUT_QUESTIONS", "eval/heldout_questions.txt"))
 norm = lambda s: " ".join(s.lower().split())
 
 
