@@ -101,7 +101,7 @@ def _word_safe_tail(text: str, chunk_overlap: int) -> str:
     return tail.strip()
 
 
-def split_text_into_chunks(text: str, chunk_size: int = 512, chunk_overlap: int = 200) -> List[str]:
+def split_text_into_chunks(text: str, chunk_size: int = 512, chunk_overlap: int = 64) -> List[str]:
     """Split text into overlapping chunks using paragraph, sentence, and word boundaries."""
     if len(text) <= chunk_size:
         return [text] if text.strip() else []

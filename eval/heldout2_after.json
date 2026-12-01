@@ -1,0 +1,243 @@
+{
+  "metric": "Recall@5 & MRR on a HELD-OUT set (questions fixed before any held-out run)",
+  "k": 5,
+  "n_cases": 6,
+  "recall_at_k": 0.5,
+  "mrr": 0.5,
+  "run": {
+    "timestamp_utc": "2026-12-01T05:49:39+00:00",
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "fastembed": "0.9.1",
+      "rank-bm25": "0.2.2",
+      "qdrant-client": "1.20.0",
+      "numpy": "2.4.6"
+    },
+    "dense_active": true,
+    "n_chunks": 5000,
+    "corpus_sha256": "da53dfd968e04d4bba38cde6dd493e83ae3b2780bd739bf6f3245ebaeb86873e",
+    "retriever_py_sha256": "5d1f557ae70a7627fea955aac815919826bf767b80ca55c0287ffeda4523fd1f",
+    "ingest_py_sha256": "ad233bbed599a7bae7b1226e2630e58fb297a370123f8117d14282ed20667034",
+    "questions_file_sha256": "4c53e73517c212c30153c9b7b669531d88235ed457fae903d4a5da8f5dc55e37",
+    "seed": "none (deterministic: no sampling, no training)"
+  },
+  "details": [
+    {
+      "id": "HO-7",
+      "query": "For what total time must new rules under the DPDP Act sit before both Houses of Parliament?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "for a total period of thirty days which may be comprised in one session",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7308,
+          "snippet": "notifications. 41. every rule made and every notification issued under section 1"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5025,
+          "snippet": "of this act as may appear to it to be necessary or expedient for removing the di"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4919,
+          "snippet": "sessions, and if before the expiry of the session immediately following the sess"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4867,
+          "snippet": "(x) the form, manner and fee for filing an appeal under sub-section (2) of secti"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4654,
+          "snippet": "20] 1945 \u00bc'kd\u00bd no. 25] new delhi, friday, august 11, 2023/sravana 20, 1945 (saka"
+        }
+      ]
+    },
+    {
+      "id": "HO-8",
+      "query": "Can a bank deploy a model that is not recorded in its model inventory under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "relied upon, or deployed unless it is part of inventory",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6341,
+          "snippet": "of individual and enterprise-wide model risk, serve as basis for management repo"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6016,
+          "snippet": "a disproportionate reduction of the overall risk tiering of a highly material mo"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5785,
+          "snippet": "8 a. risk based model tiering .................................................."
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5536,
+          "snippet": "guidance on regulatory principles for model risk management, 2026 20. the re sho"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5495,
+          "snippet": "of model usage; model risk tiering methodology; inventory and documentation stan"
+        }
+      ]
+    },
+    {
+      "id": "HO-9",
+      "query": "When a promoter is a company, which other companies count as its promoter group because of shareholding?",
+      "expected_source": "sebi_icdr_2018.pdf",
+      "target_phrase": "in which the promoter holds twenty per cent. or more of the equity share capital",
+      "n_target_chunks_in_corpus": 1,
+      "hit": false,
+      "rank": null,
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7787,
+          "snippet": "number and percentage of pledged shares, if any, held by each promoter. (i)the n"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7464,
+          "snippet": "for sale; (d)objects of the issue in a tabular format; (e)aggregate pre-issue sh"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7175,
+          "snippet": "(h)total shareholding of each of the promoters in a tabular form, with the name "
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7108,
+          "snippet": "whose shareholding is aggregated under the heading \"shareholding of the promoter"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7082,
+          "snippet": "or kmps in any manner. if not, a negative statement shall be made to this effect"
+        }
+      ]
+    },
+    {
+      "id": "HO-10",
+      "query": "How many days before the AGM must a listed entity upload each subsidiary's audited accounts?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "uploaded at least 21 days prior to the date of the annual general meeting",
+      "n_target_chunks_in_corpus": 2,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7194,
+          "snippet": "in sub-regulation (1) of regulation 47 . [(r) with effect from october 1, 2018, "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6721,
+          "snippet": "purposes as specified by the recognised stock exchange(s). (2) the listed entity"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6691,
+          "snippet": "which the subsidiary of a listed entity is a party but the listed entity is not "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6644,
+          "snippet": "audited financial statements of the subsidiary; or (ii) the threshold for materi"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6637,
+          "snippet": "transactions during a financial year, to which the subsidiary of a listed entity"
+        }
+      ]
+    },
+    {
+      "id": "HO-11",
+      "query": "By when must an acquirer finish buying shares it agreed to under a deal that triggered an open offer?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "not later than twenty-six weeks from the expiry of the offer period",
+      "n_target_chunks_in_corpus": 2,
+      "hit": false,
+      "rank": null,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8059,
+          "snippet": "till march 31, 2021.] providedfurther that during the offer period such acquirer"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8044,
+          "snippet": "(d): provided that where any shares have been acquired or agreed to be acquired "
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7865,
+          "snippet": "same day. (6) in the event the disclosures in the draft letter of offer are inad"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.778,
+          "snippet": "offer shall exercise diligence, care and professional judgment to ensure complia"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7629,
+          "snippet": "(2) where an open offer is made conditional upon minimum level of acceptances, t"
+        }
+      ]
+    },
+    {
+      "id": "HO-12",
+      "query": "Does the DPDP Act apply to personal data an individual handles for household purposes?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "processed by an individual for any personal or domestic purpose",
+      "n_target_chunks_in_corpus": 1,
+      "hit": false,
+      "rank": null,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.6854,
+          "snippet": "is under an obligation under any law for the time being in force in india to mak"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.6325,
+          "snippet": "her personal data to the data fiduciary, and in respect of which she has not ind"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.6176,
+          "snippet": "alone or in conjunction with other persons determines the purpose and means of p"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.6164,
+          "snippet": "to the data principal in accordance with the provisions of this act and the rule"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.6153,
+          "snippet": "ii obligationsof data fiduciary 4. (1)a person may process the personal data of "
+        }
+      ]
+    }
+  ]
+}
