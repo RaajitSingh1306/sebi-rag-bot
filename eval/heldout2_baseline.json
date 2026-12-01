@@ -1,0 +1,243 @@
+{
+  "metric": "Recall@5 & MRR on a HELD-OUT set (questions fixed before any held-out run)",
+  "k": 5,
+  "n_cases": 6,
+  "recall_at_k": 0.8333,
+  "mrr": 0.4417,
+  "run": {
+    "timestamp_utc": "2026-12-01T05:01:32+00:00",
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "fastembed": "0.9.1",
+      "rank-bm25": "0.2.2",
+      "qdrant-client": "1.20.0",
+      "numpy": "2.4.6"
+    },
+    "dense_active": true,
+    "n_chunks": 3868,
+    "corpus_sha256": "001ec4914b75bf3e9f4a731e067e2ab881f67abf26fcb66a93cd0128a39cc2dc",
+    "retriever_py_sha256": "5d1f557ae70a7627fea955aac815919826bf767b80ca55c0287ffeda4523fd1f",
+    "ingest_py_sha256": "ad233bbed599a7bae7b1226e2630e58fb297a370123f8117d14282ed20667034",
+    "questions_file_sha256": "4c53e73517c212c30153c9b7b669531d88235ed457fae903d4a5da8f5dc55e37",
+    "seed": "none (deterministic: no sampling, no training)"
+  },
+  "details": [
+    {
+      "id": "HO-7",
+      "query": "For what total time must new rules under the DPDP Act sit before both Houses of Parliament?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "for a total period of thirty days which may be comprised in one session",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7824,
+          "snippet": "42 of this act shall be laid, as soon as may be after it is made, before each ho"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4888,
+          "snippet": "this act, the central government may, by order published in the official gazette"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.42,
+          "snippet": "before each house of parliament. 24 of 1997. amendments to certain acts. 44. (1)"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4031,
+          "snippet": "ladyu ds :i esa j[kk tk ldsa separate paging is given to this part in order that"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.3819,
+          "snippet": "have the jurisdiction to entertain any suit or proceeding in respect of any matt"
+        }
+      ]
+    },
+    {
+      "id": "HO-8",
+      "query": "Can a bank deploy a model that is not recorded in its model inventory under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "relied upon, or deployed unless it is part of inventory",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.694,
+          "snippet": "maintain accurate, comprehensive, and up-to-date inventory of all active, inacti"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5683,
+          "snippet": "8 a. risk based model tiering .................................................."
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5646,
+          "snippet": "models are developed internally, sourced from third-parties, or a combination th"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5431,
+          "snippet": "guidance on regulatory principles for model risk management, 2026 20. the re sho"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5142,
+          "snippet": "\u092d\u093e\u0930\u0924\u0940\u092f\u012f\u0930\u095b\u0935\u0930\u094d\u092c\u0948\u0902\u0915 ___________________________ reserve bank of india _____________"
+        }
+      ]
+    },
+    {
+      "id": "HO-9",
+      "query": "When a promoter is a company, which other companies count as its promoter group because of shareholding?",
+      "expected_source": "sebi_icdr_2018.pdf",
+      "target_phrase": "in which the promoter holds twenty per cent. or more of the equity share capital",
+      "n_target_chunks_in_corpus": 1,
+      "hit": false,
+      "rank": null,
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.8048,
+          "snippet": "of: (i)the aggregate shareholding of the promoter group and of the directors of "
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7712,
+          "snippet": "group companies and their directors or kmps in any manner. if not, a negative st"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7103,
+          "snippet": "percent of shareholding of promoter(s) and promoter group is in dematerialized f"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6963,
+          "snippet": "shareholder(s) as a percentage of the paid-up share capital of the issuer; [(ea)"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6878,
+          "snippet": "(h)total shareholding of each of the promoters in a tabular form, with the name "
+        }
+      ]
+    },
+    {
+      "id": "HO-10",
+      "query": "How many days before the AGM must a listed entity upload each subsidiary's audited accounts?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "uploaded at least 21 days prior to the date of the annual general meeting",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 4,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7337,
+          "snippet": "which the subsidiary of a listed entity is a party but the listed entity is not "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7032,
+          "snippet": "thereof. record date. 87e. (1) the listed entity shall fix a record date for pay"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6963,
+          "snippet": "applicable legal provisions. record date. 87. (1) the listed entity shall fix a "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.689,
+          "snippet": "of one year, from the date of the last name change; (q)items in sub-regulation ("
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.68,
+          "snippet": "the archival policy of the listed entity, as disclosed on its website.] financia"
+        }
+      ]
+    },
+    {
+      "id": "HO-11",
+      "query": "By when must an acquirer finish buying shares it agreed to under a deal that triggered an open offer?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "not later than twenty-six weeks from the expiry of the offer period",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 5,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8094,
+          "snippet": "25(1) prior to making the public announcement of an open offer for acquiring sha"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.799,
+          "snippet": "acquirer may make an open offer conditional as to the minimum level of acceptanc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7749,
+          "snippet": "(2) where an open offer is made conditional upon minimum level of acceptances, t"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7679,
+          "snippet": "for a revised letter of offer and shall deal with the revised letter of offer in"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7664,
+          "snippet": "(i) such shares being kept in an escrow account, (ii) the acquirer not exercisin"
+        }
+      ]
+    },
+    {
+      "id": "HO-12",
+      "query": "Does the DPDP Act apply to personal data an individual handles for household purposes?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "processed by an individual for any personal or domestic purpose",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 5,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7048,
+          "snippet": "x, an individual, while blogging her views, has publicly made available her pers"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.577,
+          "snippet": "legitimate uses. 7.a data fiduciary may process personal data of a data principa"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5672,
+          "snippet": "data; (j) \u201cdata principal\u201d means the individual to whom the personal data relate"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5589,
+          "snippet": "august, 2023.] an act to provide for the processing of digital personal data in "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5503,
+          "snippet": "4 the gazette of india extraordinary [part ii\u2014 (c)not apply to\u2014 (i) personal dat"
+        }
+      ]
+    }
+  ]
+}
