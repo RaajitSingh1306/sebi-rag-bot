@@ -84,3 +84,25 @@ def test_groq_live_rag_answer():
     answer = result["messages"][-1].content
     assert len(answer) > 30
     assert any(term in answer.lower() for term in ["25", "shareholding", "sebi", "lodr"])
+
+
+def test_graph_rag_on_topic_answer_not_refusal():
+    """On-topic query passes the dense floor: sources are returned and it is not the floor refusal."""
+    graph = build_graph()
+    result = graph.invoke({
+        "messages": [HumanMessage(content="Within how many hours must a listed entity disclose a Schedule III Part A event?")],
+        "next_agent": "",
+        "sources": []
+    })
+    answer = result["messages"][-1].content
+    assert "Try rephrasing with a specific regulation" not in answer
+    assert len(result.get("sources", [])) > 0
+
+
+def test_graph_rag_far_off_queries_refused():
+    """Far-off queries (measured top dense cosine 0.15 to 0.25) are refused by the dense floor, with no citations."""
+    graph = build_graph()
+    for q in ("who won the cricket match yesterday", "recipe for butter chicken"):
+        result = graph.invoke({"messages": [HumanMessage(content=q)], "next_agent": "", "sources": []})
+        assert "I don't have that information" in result["messages"][-1].content
+        assert result.get("sources") == []

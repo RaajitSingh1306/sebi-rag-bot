@@ -20,4 +20,4 @@ build/
 node_modules/
 .next/
 out/
-eval/ragas_report.json
+# eval reports are tracked on purpose: README numbers come from them

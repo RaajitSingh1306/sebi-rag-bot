@@ -27,7 +27,7 @@ class AgentState(TypedDict):
 # NOTE: this only catches genuinely POOR matches (low score). A query that shares
 # vocabulary with an unrelated clause (e.g. both mention "SEBI") can still score high
 # while not actually answering the question — this threshold will not catch that case.
-RAG_RELEVANCE_THRESHOLD = float(os.getenv("RAG_RELEVANCE_THRESHOLD", "0.35"))
+RAG_RELEVANCE_THRESHOLD = float(os.getenv("RAG_RELEVANCE_THRESHOLD", "0.40"))  # gate on the top DENSE cosine of the 5 retrieved chunks; see README
 
 _retriever_instance: Optional[HybridRetriever] = None
 
@@ -114,7 +114,7 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
     retriever = get_retriever()
     retrieved_chunks = retriever.retrieve(user_query, k=5)
 
-    top_score = retrieved_chunks[0].get("rerank_score", 0.0) if retrieved_chunks else 0.0
+    top_score = (max((c.get("dense_score", 0.0) for c in retrieved_chunks), default=0.0) or retrieved_chunks[0].get("rerank_score", 0.0)) if retrieved_chunks else 0.0
 
     if not retrieved_chunks or top_score < RAG_RELEVANCE_THRESHOLD:
         return {

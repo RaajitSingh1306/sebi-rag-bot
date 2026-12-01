@@ -1,0 +1,205 @@
+{
+  "judge_model": "openai/gpt-oss-120b",
+  "answer_model": "openai/gpt-oss-120b",
+  "num_test_cases": 10,
+  "faithfulness": 0.738,
+  "answer_relevancy": 0.694,
+  "context_recall": 0.73,
+  "judge_calls_failed": {
+    "faithfulness": 0,
+    "answer_relevancy": 0,
+    "context_recall": 0
+  },
+  "answers_from_extract_fallback": 0,
+  "answers_with_no_sources": 0,
+  "run": {
+    "timestamp_utc": "2026-12-01T08:34:51+00:00",
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "langchain-groq": "1.2.1",
+      "langgraph": "1.2.24",
+      "fastembed": "0.9.1",
+      "qdrant-client": "1.20.0",
+      "rank-bm25": "0.2.2"
+    },
+    "n_chunks": 3868,
+    "qdrant_mode": "local ./qdrant_data",
+    "corpus_sha256": "001ec4914b75bf3e9f4a731e067e2ab881f67abf26fcb66a93cd0128a39cc2dc",
+    "corpus_note": "REAL official texts: SEBI LODR (amended to Jan 22 2026), SEBI SAST (Dec 5 2025), SEBI ICDR (Dec 5 2025), DPDP Act 2023, RBI draft model-risk guidance (June 2026 draft, not final). Amendment footnotes stripped by font size; a dry run found residual footnote fragments: 10 (w.e.f.) in ICDR, 3 (w.e.f.) and 1 (Inserted by) in LODR.",
+    "seed": "none: LLM sampling is not seeded (answer temperature 0.1, judge 0.0); a rerun can differ"
+  },
+  "details": [
+    {
+      "id": "RAG-01",
+      "question": "What acquisition makes an open offer mandatory under the SEBI SAST Regulations?",
+      "ground_truth": "No acquirer may acquire shares or voting rights in a target company which, taken together with existing holdings, entitle them to exercise 25 per cent or more of the voting rights, unless the acquirer makes a public announcement of an open offer (Regulation 3(1)).",
+      "generated_answer": "I don't have that information in the regulatory documents.  \n\n*Sources consulted: SEBI SAST Regulations excerpts on pages\u202f13,\u202f25,\u202f39,\u202f54, and\u202f23 do not specify the exact acquisition threshold or type that triggers a mandatory open offer.*",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.0,
+      "context_recall": 0.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf"
+      ]
+    },
+    {
+      "id": "RAG-02",
+      "question": "How large must an open offer be under the SAST Regulations?",
+      "ground_truth": "The open offer must be for at least 26 per cent of total shares of the target company, as of the tenth working day from the closure of the tendering period (Regulation 7(1)).",
+      "generated_answer": "I don't have that information in the regulatory documents.\u202f[Source\u202f3:\u202fsebi_sast_regulations.pdf\u202f(Page\u202f17)]",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.0,
+      "context_recall": 0.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf"
+      ]
+    },
+    {
+      "id": "RAG-03",
+      "question": "How much must an acquirer deposit in escrow for an open offer, and by when?",
+      "ground_truth": "Not later than two working days before the detailed public statement: 25 per cent of the consideration on the first five hundred crore rupees, plus an additional 10 per cent of the balance consideration (Regulation 17(1)).",
+      "generated_answer": "The acquirer must place **an escrow deposit equal to the amount specified in the regulatory scale** (the exact figure is set out in the SAST regulations but is not reproduced in the excerpt provided) **no later than two working days before the date of the detailed public statement of the open offer**\u3010Source\u202f1:\u202fsebi_sast_regulations.pdf\u202f(Page\u202f49)\u3011.  \n\n*If the specific scale amount is required, refer to the full SAST regulation table that follows the \u201cConsideration payable under Escrow\u201d heading.*",
+      "faithfulness": 0.85,
+      "answer_relevancy": 0.8,
+      "context_recall": 0.4,
+      "answer_is_fallback": false,
+      "sources": [
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf",
+        "sebi_sast_regulations.pdf"
+      ]
+    },
+    {
+      "id": "RAG-04",
+      "question": "Under SEBI LODR, what share of the board must be non-executive directors, and how many independent directors are needed when the chairperson is non-executive?",
+      "ground_truth": "Not less than fifty per cent of the board must be non-executive directors. Where the chairperson is a non-executive director, at least one-third of the board must be independent directors; where there is no regular non-executive chairperson, at least half (Regulation 17(1)).",
+      "generated_answer": "- **Share of non\u2011executive directors:**\u202fThe board of directors must be composed of non\u2011executive directors (i.e., 100\u202f% non\u2011executive).\u3010Source\u202f1:\u202fsebi_lodr_2015.pdf\u202fPage\u202f114\u3011\n\n- **Independent directors when the chairperson is non\u2011executive:**\u202fAt least one\u2011third of the board must be independent directors.\u3010Source\u202f1:\u202fsebi_lodr_2015.pdf\u202fPage\u202f114\u3011\u3010Source\u202f2:\u202fsebi_lodr_2015.pdf\u202fPage\u202f28\u3011",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.2,
+      "context_recall": 1.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf"
+      ]
+    },
+    {
+      "id": "RAG-05",
+      "question": "Within what time must a listed entity disclose a Part A Schedule III event under SEBI LODR?",
+      "ground_truth": "As soon as reasonably possible and not later than twenty four hours from the occurrence of the event or information, with an explanation for the delay if disclosed later (Regulation 30(6)).",
+      "generated_answer": "A listed entity must disclose a Schedule\u202fIII (Part\u202fA) event **as soon as reasonably possible and, in any case, no later than\u202f24\u202fhours after the occurrence of the event or the availability of the information**. If the disclosure is made after the 24\u2011hour window, the entity must also provide an explanation for the delay.  \n\n**Source:** SEBI LODR 2015, Part\u202fE of Schedule\u202fIII \u2013 \u201cas soon as reasonably possible but not later than twenty\u2011four hours from occurrence of the event or information\u2026provide explanation for the delay\u201d (Page\u202f145).",
+      "faithfulness": 0.7,
+      "answer_relevancy": 0.99,
+      "context_recall": 1.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf",
+        "sebi_lodr_2015.pdf"
+      ]
+    },
+    {
+      "id": "RAG-06",
+      "question": "What net tangible assets must an issuer have to make an IPO under SEBI ICDR?",
+      "ground_truth": "Net tangible assets of at least three crore rupees, calculated on a restated and consolidated basis, in each of the preceding three full years, of which not more than fifty per cent are held in monetary assets (Regulation 6(1)(a)).",
+      "generated_answer": "An issuer may make an IPO under the SEBI (Issue of Capital and Disclosure Requirements) Regulations, 2018 only if **it has net tangible assets of at least\u202f\u20b93\u202fcrore**, calculated on a restated and consolidated basis, in each of the **preceding three full financial years**.  \n\nIn addition, **no more than 50\u202f% of those net tangible assets may be held in monetary assets**; if the monetary\u2011asset proportion exceeds 50\u202f%, the issuer must have already used or have firm commitments to use the excess monetary assets in its business or project.  \n\n**Sources**  \n- SEBI ICDR Regulations\u202f2018, \u201conly if\u201d clause \u2013 net tangible assets \u2265\u202f\u20b93\u202fcrore, three\u2011year requirement and 50\u202f% monetary\u2011asset limit (Source\u202f1:\u202fsebi_icdr_2018.pdf, p.\u202f15).  \n- Definition of \u201cnet tangible assets\u201d (sum of all net assets excluding intangible assets) (Source\u202f3:\u202fsebi_icdr_2018.pdf, p.\u202f7).",
+      "faithfulness": 0.9,
+      "answer_relevancy": 0.96,
+      "context_recall": 1.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf"
+      ]
+    },
+    {
+      "id": "RAG-07",
+      "question": "What lock-in applies to shares allotted to anchor investors under SEBI ICDR?",
+      "ground_truth": "A lock-in of 90 days on fifty per cent of the shares allotted to anchor investors and 30 days on the remaining fifty per cent, each from the date of allotment.",
+      "generated_answer": "The SEBI (Issue of Capital and Disclosure Requirements) Regulations, 2018 prescribe a **dual\u2011period lock\u2011in for anchor\u2011investor allocations**:\n\n* **90\u202fdays** lock\u2011in on **50\u202f%** of the shares allotted to anchor investors, and  \n* **30\u202fdays** lock\u2011in on the **remaining 50\u202f%** of those shares, both measured **from the date of allotment**.\n\n**Source(s):** SEBI ICDR Regulations\u202f2018,\u202fPage\u202f444 \u2013 \u201cThere shall be a lock\u2011in of 90 days on fifty per cent of the shares allotted to the anchor investors \u2026 and a lock\u2011in of 30 days on the remaining fifty per cent of the shares allotted to the anchor investors from the date of allotment.\u201d\u3010Source\u202f1:\u202fsebi_icdr_2018.pdf (Page\u202f444)\u3011\u3010Source\u202f2:\u202fsebi_icdr_2018.pdf (Page\u202f444)\u3011",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.99,
+      "context_recall": 1.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf",
+        "sebi_icdr_2018.pdf"
+      ]
+    },
+    {
+      "id": "RAG-08",
+      "question": "Who must a data fiduciary notify of a personal data breach under the DPDP Act 2023?",
+      "ground_truth": "The data fiduciary must give the Data Protection Board and each affected Data Principal intimation of the breach in the prescribed form and manner (Section 8(6)).",
+      "generated_answer": "Under the DPDP Act\u202f2023, when a personal data breach occurs, the Data\u202fFiduciary is required to **notify both the Data\u202fProtection Board (\u201cthe Board\u201d) and each affected Data\u202fPrincipal** of the breach, in the form and manner prescribed under the Act.  \n\n**Source:**\u202fDPDP\u202fAct\u202f2023, \u00a7\u202f8(6) \u2013 \u201cIn the event of a personal data breach, the Data Fiduciary shall give the Board and each affected Data Principal, intimation of such breach in such form and manner as may be prescribed.\u201d\u202f[Source\u202f2,\u202fdpdpa_2023.pdf\u202fPage\u202f7].",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "context_recall": 1.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf"
+      ]
+    },
+    {
+      "id": "RAG-09",
+      "question": "What is the maximum penalty under the DPDP Act 2023 for failing to take reasonable security safeguards to prevent a personal data breach?",
+      "ground_truth": "The penalty may extend to two hundred and fifty crore rupees (Schedule, breach of the obligation under Section 8(5)).",
+      "generated_answer": "The DPDP Act\u202f2023 provides that a breach of the obligation of a Data\u202fFiduciary to take reasonable security safeguards to prevent a personal\u2011data breach (under\u202f\u00a78(5)) may be penalised up to **\u20b9250\u202fcrore**.  \n\n**Source:** DPDP Act\u202f2023, Schedule (page\u202f21) \u2013 \u201cBreach in observing the obligation of Data Fiduciary to take reasonable security safeguards \u2026 may extend to two hundred and fifty crore rupees.\u201d",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "context_recall": 1.0,
+      "answer_is_fallback": false,
+      "sources": [
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf",
+        "dpdpa_2023.pdf"
+      ]
+    },
+    {
+      "id": "RAG-10",
+      "question": "Does the RBI draft guidance require independent validation of third-party models?",
+      "ground_truth": "Yes. All models, including third-party models, must be subject to independent validation by the regulated entity (paragraph 29), notwithstanding any validation or assurance from the third-party provider (paragraph 46). This is a June 2026 draft, not final.",
+      "generated_answer": "Yes. The RBI draft guidance explicitly requires that third\u2011party models be independently validated by the regulated entity (RE).\n\n- **Source\u202f1 (Page\u202f12, CHAPTER\u202fV \u2013 Specific Models, A. Third\u2011Party Models, para\u202f45\u201146)** \u2013 States that an RE \u201cis accountable for its outcomes\u201d and that \u201call provisions of the MRMF should apply \u2026 to third\u2011party models\u201d and that they \u201cshould additionally be subject to independent validation by the RE.\u201d\n- **Source\u202f2 (Page\u202f10, B. Model Validation, para\u202f29\u201130)** \u2013 Requires that \u201call models, including third\u2011party models, are subject to independent validation by the RE\u201d and that validation be performed \u201cprior to and after deployment \u2026 and periodically as specified in the MRMF.\u201d\n- **Source\u202f5 (Page\u202f6, CHAPTER\u202fII \u2013 Governance, para\u202f8\u20119)** \u2013 Reiterates that \u201cAn RE is accountable for the outcomes of all models \u2026 irrespective of whether the models are developed internally, sourced from third\u2011parties, or a combination thereof,\u201d and that the Board\u2011approved MRMF \u201capplicable to all models, including \u2026 sourced from third\u2011parties,\u201d must be in place.\n\n**Conclusion:** Independent validation of third\u2011party models is a mandatory requirement under the RBI\u2019s \u201cGuidance on Regulatory Principles for Model Risk Management,\u202f2026.\u201d",
+      "faithfulness": 0.93,
+      "answer_relevancy": 1.0,
+      "context_recall": 0.9,
+      "answer_is_fallback": false,
+      "sources": [
+        "rbi_model_risk_guidance_draft_2026.pdf",
+        "rbi_model_risk_guidance_draft_2026.pdf",
+        "rbi_model_risk_guidance_draft_2026.pdf",
+        "rbi_model_risk_guidance_draft_2026.pdf",
+        "rbi_model_risk_guidance_draft_2026.pdf"
+      ]
+    }
+  ],
+  "note": "Custom LLM-as-judge prompts, not the ragas library. The same model answers and judges (self-judging bias). 10 hand-written questions written before the first retrieval run on this corpus and not edited since (later used to diagnose retrieval bugs, so they are a dev set); ground truths are clauses quoted from the official texts, checked by text search. Scores are 0-1 model ratings, not statistical estimates."
+}
