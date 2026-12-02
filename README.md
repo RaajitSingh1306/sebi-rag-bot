@@ -1,8 +1,8 @@
 # SEBI RAG Bot — Multi-Agent Compliance & Volatility Intelligence
 
-[![CI Tests](https://img.shields.io/badge/tests-18%2F18%20passed-brightgreen)](#8-results--evaluation)
-[![RAGAS Faithfulness](https://img.shields.io/badge/RAGAS%20Faithfulness-90%25-emerald)](#8-results--evaluation)
-[![Recall@5](https://img.shields.io/badge/Recall%405-100%25-blue)](#8-results--evaluation)
+[![Tests](https://img.shields.io/badge/tests-20%2F20%20passed-brightgreen)](#8-results--evaluation)
+[![Faithfulness](https://img.shields.io/badge/faithfulness%20%28custom%20LLM%20judge%2C%20n%3D10%29-0.738-orange)](#8-results--evaluation)
+[![Held-out Recall@5](https://img.shields.io/badge/held--out%20Recall%405-10%2F12-blue)](#8-results--evaluation)
 [![Deploy on Render](https://img.shields.io/badge/Deploy%20to-Render-46E3B7)](#12-deployment)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#16-license--disclaimer)
 
@@ -12,7 +12,7 @@
 | **Interactive API Docs** | [https://sebi-rag-bot.onrender.com/docs](https://sebi-rag-bot.onrender.com/docs) |
 | **Health Check Endpoint** | [https://sebi-rag-bot.onrender.com/health](https://sebi-rag-bot.onrender.com/health) |
 
-A production-grade **multi-agent compliance and quantitative market intelligence platform** that provides auditable, citation-backed answers to queries on Indian securities, corporate governance, banking risk, and data privacy regulations. Built with **LangGraph**, **Qdrant Cloud**, **BM25Okapi**, **PyMuPDF**, and **Groq (`openai/gpt-oss-120b`)**, the system pairs dense semantic search with sparse keyword matching, enforces a strict anti-hallucination relevance floor, and dynamically queries the [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform) for live market risk intelligence.
+A portfolio project: a **multi-agent compliance and quantitative market intelligence app** that returns answers together with the retrieved source passages (file and page) for queries on Indian securities, corporate governance, banking risk, and data privacy regulations. Built with **LangGraph**, **Qdrant (cloud or local store)**, **BM25Okapi**, **PyMuPDF**, and **Groq (`openai/gpt-oss-120b`)**, the system pairs dense semantic search with sparse keyword matching, applies a relevance floor that refuses far-off queries (see Limitations), and dynamically queries the [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform) for live market risk intelligence.
 
 ---
 
@@ -41,16 +41,16 @@ A production-grade **multi-agent compliance and quantitative market intelligence
 
 The platform acts as an automated regulatory counsel and quant research companion:
 
-- **Auditable Regulatory Synthesis**: Formulates exact, grounded answers across five major Indian financial and data privacy statutes:
+- **Regulatory Q&A over five source documents**: LLM answers generated from retrieved passages of five Indian regulatory texts (four in force, one June 2026 RBI draft):
   - **SEBI LODR (2015)**: Listing Obligations and Disclosure Requirements.
   - **SEBI SAST (2011)**: Substantial Acquisition of Shares and Takeovers.
   - **SEBI ICDR (2018)**: Issue of Capital and Disclosure Requirements (IPOs).
-  - **RBI Master Directions**: Model Risk Management for Banks and NBFCs.
+  - **RBI draft guidance on model risk management** (June 2026 draft, not final).
   - **DPDPA (2023)**: Digital Personal Data Protection Act.
-- **Traceable Citation Attribution**: Every answer is paired with metadata: source document, regulation number, page number, and similarity score.
+- **Source passages with every answer**: when the floor passes, the response lists the 5 retrieved chunks (source file, PDF page number, chunk text, fused retrieval score; not a probability). No regulation number is stored as metadata; regulation names inside an answer are written by the LLM and are not machine-checked.
 - **Dynamic Multi-Agent Routing (LangGraph)**: Automatically routes incoming queries to either the compliance RAG pipeline or the quantitative volatility agent.
 - **Real-Time Market Context Integration**: Interacts directly with the Volatility Intelligence Platform API to fetch live Nifty 50 volatility regimes, GARCH estimates, and Sharpe ratios.
-- **Anti-Hallucination Guardrails**: Employs an explicit relevance threshold ($0.35$); out-of-scope queries trigger an honest fallback rather than fabricated answers.
+- **Relevance floor**: if the top dense cosine of the 5 retrieved chunks is below 0.40, the bot refuses instead of answering. It stops far-off queries, not hallucination in general (see Limitations).
 
 ---
 
@@ -85,7 +85,7 @@ The platform acts as an automated regulatory counsel and quant research companio
     │  2. Hybrid Fusion:        │                   │                           │
     │     • 60% Dense + 40% BM25│                   │  Groq formats real-time   │
     │     • Top-5 chunks        │                   │  regimes & volatility     │
-    │  3. Relevance Floor (0.35)│                   │                           │
+    │  3. Floor: dense >= 0.40  │                   │                           │
     │  4. Groq LLM reasoning:   │                   │                           │
     │     • Grounded extraction │                   │                           │
     │     • Citations appended  │                   │                           │
@@ -105,89 +105,115 @@ The platform acts as an automated regulatory counsel and quant research companio
 
 ## 4. Tech Stack & Libraries
 
-| Library / Tool | Version | Purpose | Rationale |
+| Library / Tool | requirements.txt | Purpose | Note |
 |---|---|---|---|
-| **Python** | `>=3.11` | Backend runtime | Modern high-performance asynchronous runtime |
-| **LangGraph** | `^0.0.26` | Multi-agent orchestration | Type-safe state graph with conditional supervisor routing |
-| **Qdrant Client** | `^1.7.3` | Vector database | Fast dense vector indexing with HNSW cosine search; free managed tier |
-| **fastembed** | `^0.2.2` | Dense embedding generation | ONNX-based execution of `all-MiniLM-L6-v2`; ~50MB RAM footprint, zero PyTorch dependency |
-| **rank-bm25** | `^0.2.2` | Sparse keyword retrieval | Okapi BM25 implementation catching exact statutory terminology and regulation clauses |
-| **PyMuPDF (`fitz`)** | `^1.23.21` | PDF text extraction | High-speed, robust PDF parsing and structured page layout extraction |
-| **Groq** | `^0.4.2` | High-speed LLM inference | Ultra-low-latency execution (~500 tokens/sec) of `openai/gpt-oss-120b` |
-| **FastAPI** | `^0.109.0` | Async REST backend | Asynchronous endpoints with Pydantic validation and automatic OpenAPI Swagger docs |
-| **Next.js** | `^14.1.0` | Frontend web interface | React 18 frontend with dark-mode styling and automated backend wake-up logic |
-| **Tailwind CSS** | `^3.4.0` | Frontend styling | Utility-first dark tokens tailored for enterprise legal and quant interfaces |
-| **RAGAS** | `^0.1.1` | RAG evaluation framework | Automated assessment of generation faithfulness, relevancy, and context recall |
-| **pytest** | `^8.0.0` | Test suite | 18 automated unit and integration tests across retriever, agents, and API |
+| **Python** | 3.11 (render.yaml 3.11.9, Dockerfile 3.11-slim) | Backend runtime | Evaluation runs used 3.11.18 |
+| **LangGraph** | `>=0.1.0` | Multi-agent orchestration | StateGraph: supervisor -> rag_agent or quant_agent; evaluation runs used 1.2.24 |
+| **qdrant-client** | `>=1.9.0` | Vector store client | Cosine search on Qdrant Cloud or an embedded local store (`./qdrant_data`); evaluation runs used 1.20.0 |
+| **fastembed** | `>=0.3.0` | Dense embeddings | ONNX runtime, `all-MiniLM-L6-v2` (384-dim); evaluation runs used 0.9.1. No PyTorch in the venv (checked); RAM use not measured |
+| **rank-bm25** | `>=0.2.2` | Sparse retrieval | Okapi BM25 over the same chunks, built in memory at startup; stop-word filter, no stemming; evaluation runs used 0.2.2 |
+| **PyMuPDF** | `>=1.24.0` | PDF text extraction | Imported as `pymupdf`; text layer only; installed version not recorded in the eval runs |
+| **langchain-groq** | `>=0.1.0` | LLM client | Calls `openai/gpt-oss-120b` on Groq (answers and eval judge); evaluation runs used 1.2.1; speed not measured |
+| **FastAPI** | `>=0.111.0` | REST backend | `/query`, `/health`, `/eval-summary`; Pydantic validation; OpenAPI docs at `/docs` |
+| **Next.js** | `^14.2.21` (frontend/package.json) | Frontend | React 18 chat UI with health polling for Render cold starts |
+| **Tailwind CSS** | `^3.4.16` (frontend/package.json) | Frontend styling | Dark theme |
+| **ragas** | `>=0.1.0` (requirements-dev.txt only) | Not used | The generation eval is a custom LLM-judge script (`scripts/eval_rag.py`), not the ragas library |
+| **pytest** | `>=8.0.0` | Tests | 20 tests (retriever 5, agents 9, API 6); they need an ingested index, and one live-LLM test needs a Groq key |
+
+The table lists requirements.txt lower bounds; installed versions of each evaluation run are in `run.packages` of the eval json files.
 
 ---
 
 ## 5. Data
 
-- **Corpus Scope**: 5 core Indian financial, securities, and data privacy statutory frameworks:
-  - `sebi_lodr_2015.pdf`: SEBI Listing Obligations and Disclosure Requirements, 2015 (Reg 23, Reg 30, Reg 33, Reg 38).
-  - `sebi_sast_regulations.pdf`: SEBI Substantial Acquisition of Shares and Takeovers, 2011 (Reg 3, Reg 4, Reg 7, Reg 17).
-  - `sebi_icdr_2018.pdf`: SEBI Issue of Capital and Disclosure Requirements, 2018 (Reg 6, Reg 14, Reg 16, Reg 17).
-  - `rbi_model_risk_management.pdf`: RBI Guidelines on Model Risk Management for Financial Institutions.
-  - `dpdpa_2023.pdf`: Digital Personal Data Protection Act, 2023 (Section 5, 6, 8, 33).
-- **Volume**: 19 statutory pages yielding 30 curated semantic chunks.
-- **Chunking Strategy**: Target size **512 characters** with **64 characters overlap**, strictly constrained to whole-word boundaries via `_word_safe_tail()`.
+- **Corpus Scope**: 5 real PDFs in `data/`, 829 pages in total (versions as stated in the `run.corpus_note` of `eval/*.json`):
+  - `sebi_lodr_2015.pdf`: SEBI LODR Regulations, 2015, amended to 22 Jan 2026 (231 pages).
+  - `sebi_sast_regulations.pdf`: SEBI SAST Regulations, 2011, as of 5 Dec 2025 (79 pages).
+  - `sebi_icdr_2018.pdf`: SEBI ICDR Regulations, 2018, as of 5 Dec 2025 (482 pages).
+  - `rbi_model_risk_guidance_draft_2026.pdf`: RBI model risk management guidance, June 2026 **draft, not final** (16 pages).
+  - `dpdpa_2023.pdf`: Digital Personal Data Protection Act, 2023 (gazette 11 Aug 2023) (21 pages).
+- **Volume**: 829 pages -> 3868 chunks (`n_chunks` in `eval/*.json`; corpus SHA-256 `001ec4914b75bf3e9f4a731e067e2ab881f67abf26fcb66a93cd0128a39cc2dc`). 12 of the 3868 chunks are exact duplicates (6 groups; ICDR pages 119 and 205 print the same clause); not removed.
+- **Provenance**: PDF source URLs and download dates: not recorded. Date range of the text: the amendment dates above (latest 22 Jan 2026); the RBI text is a June 2026 draft.
+- **Chunking Strategy**: Built page by page (a chunk never crosses a page break); target 512 characters, 64-character overlap trimmed to a whole word by `_word_safe_tail()`. Small-font amendment footnotes are dropped by font size (below 0.92 x body size) before chunking; a dry run found residual fragments: 10 "w.e.f." in ICDR, 3 "w.e.f." and 1 "Inserted by" in LODR.
 - **Embeddings**: `all-MiniLM-L6-v2` (384-dimensional dense vectors normalized for cosine similarity).
-- **Indexing**: Qdrant Cloud collection `sebi_rbi_docs` alongside in-memory BM25Okapi inverted index with custom stop-word filtering.
+- **Indexing**: collection `sebi_rbi_docs` (3868 points) in Qdrant Cloud, or an embedded local store in `./qdrant_data` when `QDRANT_URL` and `QDRANT_API_KEY` are not both set. The BM25Okapi index is built in memory at startup from the stored chunk texts (stop-word filter, no stemming). Cloud and local gave identical ranks on both held-out sets (same corpus hash).
 
 ---
 
 ## 6. Step-by-Step Pipeline
 
-1. **Ingestion & Extraction (`scripts/ingest_docs.py`)**: Parse regulatory PDFs via PyMuPDF; isolate document metadata, regulation titles, and statutory text blocks.
-2. **Word-Safe Semantic Chunking**: Split text into 512-character blocks with 64-character overlap, trimming overlaps to whole-word boundaries to avoid token fragmentation.
-3. **Dense & Sparse Indexing**: Embed text chunks using `fastembed` (`all-MiniLM-L6-v2`); upload vectors to Qdrant Cloud and build local BM25Okapi token indices.
-4. **Query Classification**: Incoming user query hits the LangGraph Supervisor; routed to `quant_agent` if quantitative market keywords are detected, or `rag_agent` for compliance questions.
+1. **Ingestion & Extraction (`scripts/ingest_docs.py`)**: Parse each PDF page with PyMuPDF, drop small-font footnotes and page markers; the only metadata kept is file name and PDF page number (no regulation titles or numbers are extracted).
+2. **Word-Safe Semantic Chunking**: Split each page's text into 512-character blocks with 64-character overlap, trimming overlaps to whole-word boundaries to avoid token fragmentation.
+3. **Dense & Sparse Indexing**: Embed text chunks using `fastembed` (`all-MiniLM-L6-v2`); upload vectors to Qdrant (cloud or local store); the BM25Okapi index is built in memory at API startup from the stored chunk texts.
+4. **Query Classification**: Incoming user query hits the LangGraph Supervisor; routed to `quant_agent` if market keywords are present and no regulator name (SEBI, RBI, LODR, ...) is; otherwise an LLM classifies it, and `rag_agent` is the default if that call fails.
 5. **Hybrid Retrieval**:
-   - Dense retrieval queries Qdrant Cloud for top cosine similarity matches.
-   - Sparse retrieval evaluates BM25 scores with custom stop-word filtering.
-   - Fused score computed as: $\text{Score} = 0.60 \times \text{Dense} + 0.40 \times \text{BM25}_{\text{norm}}$.
-6. **Relevance Floor Guardrail**: Disqualify candidates below `RAG_RELEVANCE_THRESHOLD = 0.35`; return honest out-of-scope notifications if no chunk qualifies.
-7. **Synthesis & Citation**: Send top-5 retrieved passages to Groq LLM with a strict non-extrapolation prompt; append source filename, regulation number, page, and score to the JSON response.
-8. **Frontend Rendering**: Display answer, citation cards, and confidence metrics on the Next.js dark-mode interface.
+   - Dense retrieval: top 15 chunks by cosine similarity from Qdrant.
+   - Sparse retrieval: top 15 chunks by BM25 (stop-word filter, no stemming).
+   - Fused score over the union of both candidate lists (each candidate is scored on both signals; BM25_norm = BM25 / max BM25 among the candidates): $\text{Score} = 0.60 \times \text{Dense} + 0.40 \times \text{BM25}_{\text{norm}}$.
+6. **Relevance Floor Guardrail**: Take the highest dense cosine among the 5 retrieved chunks; if it is below `RAG_RELEVANCE_THRESHOLD` (default 0.40), return the refusal text with no sources. Otherwise all 5 chunks go to the LLM (chunks are not filtered one by one).
+7. **Synthesis & Citation**: Send the 5 passages to the Groq LLM with a prompt that restricts it to the context and asks it to cite regulation names, sections and pages found in the context. The JSON `sources` list carries source file, PDF page, chunk text and fused score. Citations inside the answer text are written by the LLM and are not machine-checked.
+8. **Frontend Rendering**: Display the answer and the retrieved chunks (file, page, fused score) on the Next.js dark-mode interface.
 
 ---
 
 ## 7. Problems Faced & How We Solved Them
 
+*Cause and impact descriptions are development observations, not measurements, unless a saved run is named (`eval/history/`).*
+
 | Problem | Impact | How We Got Around It |
 |---|---|---|
-| **BM25 stop-word score inflation** | Common English words ("the", "of", "and") dominated BM25 scoring, ranking irrelevant chunks above actual regulatory matches | Implemented a **custom English stop-word filter** in the BM25 tokenizer, removing frequency-distorting stop words before TF-IDF scoring |
-| **Mid-word chunk splitting** | Naive character-level chunking sliced words in half (e.g., "Regulation 38" split into "ulation 38"), corrupting both retrieval indexing and answer readability | Built `_word_safe_tail()` function that enforces **whole-word boundary trimming** at chunk overlaps, guaranteeing no word is ever fractured across chunk seams |
-| **Render free tier 512MB RAM limit** | PyTorch-based embedding models exceeded the host memory budget and triggered container OOM kills | Switched to `fastembed` with ONNX runtime (`all-MiniLM-L6-v2`), which runs at ~50MB RAM without requiring PyTorch — well within the 512MB ceiling |
-| **Out-of-scope queries producing hallucinated answers** | Users asking about general trivia or weather received confident but fabricated regulatory citations | Implemented a **relevance floor** (`RAG_RELEVANCE_THRESHOLD = 0.35`) — if the top chunk score falls below this threshold, the bot honestly responds "I don't have that information" instead of forcing citations |
-| **Groq LLM downtime / rate limiting** | When the upstream LLM provider was unreachable, users received blank 500 errors | Built a **graceful fallback chain**: LLM synthesis $\rightarrow$ grounded extract (returns the top chunk text directly). The user always gets an answer, never a blank error |
+| **BM25 stop-word score inflation** | Common English words ("the", "of", "and") dominated BM25 scoring, ranking irrelevant chunks above actual regulatory matches | Implemented a **custom English stop-word filter** in the BM25 tokenizer, removing frequency-distorting stop words before BM25 scoring |
+| **Mid-word chunk splitting** | Naive character-level chunking sliced words in half (e.g., "Regulation 38" split into "ulation 38"), corrupting both retrieval indexing and answer readability | Built `_word_safe_tail()` function that enforces **whole-word boundary trimming** at chunk overlaps, so no overlap starts mid-word (unit-tested in `tests/test_retriever.py`) |
+| **Memory budget on the Render free tier (512MB)** | Assumed that PyTorch-based embeddings would not fit; no OOM event or RAM measurement was recorded | Used `fastembed` (ONNX runtime, `all-MiniLM-L6-v2`); no PyTorch in the venv (checked). RAM use on Render was not measured |
+| **Out-of-scope queries still answered** | The first floor (fused score 0.35) passed 11 of 12 off-topic queries | Moved the floor to the top dense cosine of the 5 retrieved chunks, threshold 0.40: refuses far-off queries, not near-domain ones (see Limitations) |
+| **Groq downtime / rate limiting** | An LLM exception would otherwise surface as an error | Two LLM attempts (the second retries `openai/gpt-oss-120b`, the same model by default), then a deterministic extract (first 400 characters of the top chunk plus sources). Not unit-tested; 0 of 10 eval answers used it. Other exceptions still return HTTP 500, and the 55 s timeout returns 504 |
+| **Fusion bug** | Candidates found by only one retriever got 0 on the other signal, and the candidate list was cut at 20 | Every candidate is now scored on both signals, no cut. Dev set: Recall@5 8/11 -> 9/11, MRR 0.5909 -> 0.6545 (`eval/history/dev_pre_fusion.json`, `dev_post_fusion.json`; the dev set was tuned on) |
 | **Dense-only search missing exact statutory terms** | Semantic search alone could miss precise statutory citations like "Regulation 38" or "Section 8(1)(j)" | Added **BM25 sparse retrieval** alongside dense Qdrant search, fused with weighted scoring ($0.60 \times \text{Dense} + 0.40 \times \text{BM25}_{\text{norm}}$) to catch both paraphrased concepts and exact statutory numbers |
 
 ---
 
 ## 8. Results & Evaluation
 
-### Retrieval Quality Benchmarks (`scripts/eval_retrieval.py`)
+### Retrieval quality (`scripts/eval_retrieval.py`, `scripts/eval_heldout.py`)
 
-Audited across 8 benchmark regulatory queries across LODR, SAST, ICDR, RBI, and DPDPA:
+Hit = a top-5 chunk from the expected PDF contains a target phrase (string match, not a human relevance judgment). Every row is one saved run on the same corpus (3868 chunks, SHA-256 prefix `001ec4914b`):
 
-| Metric | Result | Target | Benchmark Status |
-|---|:---:|:---:|:---:|
-| **Recall@5** | **1.0000 (100%)** | > 0.90 | ✅ 8/8 Rank-1 Hits |
-| **Mean Reciprocal Rank (MRR)** | **1.0000** | > 0.75 | ✅ Perfect Rank-1 Retrieval |
+| Question set | n | Recall@5 | MRR | Status of the set | Saved run |
+|---|:---:|:---:|:---:|---|---|
+| Dev set RC-01..11 | 11 | 9/11 (0.8182) | 0.6545 | tuned on: regression check only, not a result | `eval/retrieval_report.json` |
+| Held-out 1, HO-1..6 | 6 | 5/6 (0.8333) | 0.4222 | partly used for diagnosis | `eval/heldout_final.json` |
+| Held-out 2, HO-7..12 | 6 | 5/6 (0.8333) | 0.4417 | clean, not used for tuning | `eval/heldout2_final.json` |
+| **Held-out 1+2** | 12 | **10/12** | 0.4319 (mean of the two runs) | the headline number | |
 
-### Generation Quality Benchmarks (RAGAS Framework)
+Cloud index (`sebi_rbi_docs`, 3868 points): ranks identical to local on both held-out sets (`eval/heldout_cloud.json`, `eval/heldout2_cloud.json`).
 
-Audited across 10 statutory test questions using Groq as LLM judge (`scripts/eval_rag.py`):
+Misses at k=5: RC-01 (in a diagnosis run, not saved, the answer chunk ranked 20th: the clause is cut from its heading), RC-03, HO-5, HO-9.
 
-| Metric | Score | Target | Evaluation Meaning |
+Overlap experiment (rule fixed beforehand: keep overlap 200 only if held-out 2 stays >= 5/6 and MRR >= 0.4417): overlap 200 gave dev 10/11 (MRR 0.6848) but held-out 2 fell from 5/6 to 3/6, so it was **reverted to 64** (`eval/history/dev_overlap200.json`, `eval/heldout2_after.json`, `eval/heldout_after.json`).
+
+Rerun (PowerShell: `$env:HELDOUT_QUESTIONS='eval/heldout2_questions.txt'`; `eval_heldout.py` refuses to overwrite an existing output file):
+
+```bash
+python scripts/eval_retrieval.py                          # dev set -> eval/retrieval_report.json
+python scripts/eval_heldout.py eval/heldout_rerun.json    # held-out 1
+HELDOUT_QUESTIONS=eval/heldout2_questions.txt python scripts/eval_heldout.py eval/heldout2_rerun.json   # held-out 2
+```
+
+### Generation quality (custom LLM judge, not the ragas library; `scripts/eval_rag.py`)
+
+10 hand-written questions (RAG-01..10). The same model (`openai/gpt-oss-120b`) answers and judges, so scores carry self-judging bias. One run, `eval/ragas_report.json`: 2026-12-01 08:34 UTC, Python 3.11.18, Windows, local store, 3868 chunks; 0 failed judge calls, 0 fallback answers, 0 answers without sources.
+
+| Metric | Score | Own target | Met? |
 |---|:---:|:---:|---|
-| **Faithfulness** | **0.9000** | > 0.85 | All claims in generated answers are inferable from retrieved statutory text |
-| **Answer Relevancy** | **0.9000** | > 0.80 | Responses directly answer the user's statutory inquiry without extraneous filler |
-| **Context Recall** | **0.9500** | > 0.85 | Ground-truth statutory legal clauses are present in the retrieved chunks |
+| **Faithfulness** | **0.738** | > 0.85 | No |
+| **Answer Relevancy** | **0.694** | > 0.80 | No |
+| **Context Recall** | **0.730** | > 0.85 | No |
 
-### Automated Test Suite (18/18 Tests Passing)
+An earlier run (`eval/history/rag_run_pre_floor.json`) gave 0.679 / 0.711 / 0.726, so run-to-run noise is about 0.06 (LLM sampling is unseeded). RAG-01 and RAG-02 are model refusals scored 0.0 on all three metrics: open-offer retrieval misses. RAG-04 scored 0.2 on relevancy in both runs while faithfulness and recall were 0.9 or higher; the raw judge replies were not inspected, and the judge parser takes the first number in a reply. Scores are 0-1 model ratings, not statistical estimates.
+
+Rerun: `python scripts/eval_rag.py` (needs `GROQ_API_KEY`; overwrites `eval/ragas_report.json`; a rerun can differ). The API serves this file at `/eval-summary`.
+
+### Automated test suite (20 passed)
 
 ```bash
 pytest tests/ -v
@@ -195,9 +221,11 @@ pytest tests/ -v
 
 | Test Module | Tests | Verifications |
 |---|:---:|---|
-| `test_retriever.py` | 5 | Hybrid retrieval, BM25 tokenization, stop-word filtering, word-safe chunking, score sorting |
-| `test_agents.py` | 7 | Supervisor routing, RAG agent, quant agent, graph compilation, relevance threshold floor |
-| `test_api.py` | 6 | Health endpoint, query endpoint, CORS headers, error fallback chains |
+| `test_retriever.py` | 5 | Five results returned, scores sorted, keyword retrieval, `_word_safe_tail`, chunking without broken words |
+| `test_agents.py` | 9 | Graph compiles, supervisor routing (RAG and quant), RAG graph run, floor refusals (weather, cricket, recipe), on-topic query not refused, quant graph run, one live-LLM test (skipped without a key) |
+| `test_api.py` | 6 | `/`, `/health`, `/query` (compliance and quant), `/eval-summary`, 422 on an empty question |
+
+Last run: 20 passed in 32.0 s with a Groq key set (`eval/history/pytest_final.log`). The tests use the real index (local `./qdrant_data` or Qdrant Cloud) and call the live LLM when a key is present; they are not hermetic. There is no CORS test and no test of the LLM-failure fallback.
 
 ---
 
@@ -210,25 +238,25 @@ sebi-rag-bot/
 │   ├── agents.py            # LangGraph multi-agent system (supervisor → rag_agent / quant_agent)
 │   └── retriever.py         # HybridRetriever: Qdrant dense + BM25 sparse + hybrid scoring
 ├── frontend/
-│   ├── pages/index.tsx      # Next.js chat UI with health indicator, citations, RAGAS panel
+│   ├── pages/index.tsx      # Next.js chat UI with health indicator, citations, eval panel
 │   ├── styles/globals.css   # Tailwind dark theme
 │   ├── vercel.json          # Vercel deployment config
 │   └── package.json
 ├── scripts/
-│   ├── create_sample_docs.py  # Generates regulatory PDFs for demo/testing
+│   ├── create_sample_docs.py  # Writes SYNTHETIC demo PDFs to data_demo/ (never used for reported numbers)
 │   ├── ingest_docs.py         # PDF text extraction → chunking → embedding → Qdrant upsert
 │   ├── eval_retrieval.py      # Retrieval benchmark (Recall@5, MRR)
-│   └── eval_rag.py            # RAGAS evaluation (faithfulness, relevancy, context recall)
+│   └── eval_rag.py            # Custom LLM-judge evaluation (faithfulness, relevancy, context recall)
 ├── data/                    # Regulatory source PDFs
 │   ├── sebi_lodr_2015.pdf
 │   ├── sebi_sast_regulations.pdf
 │   ├── sebi_icdr_2018.pdf
-│   ├── rbi_model_risk_management.pdf
+│   ├── rbi_model_risk_guidance_draft_2026.pdf
 │   └── dpdpa_2023.pdf
-├── eval/                    # Persisted evaluation reports
+├── eval/                    # Saved runs: retrieval_report.json (dev), heldout*_final.json, *_cloud.json, ragas_report.json (LLM judge), history/
 │   ├── ragas_report.json
 │   └── retrieval_report.json
-├── tests/                   # Pytest suite (18 tests)
+├── tests/                   # Pytest suite (20 tests)
 │   ├── test_retriever.py
 │   ├── test_agents.py
 │   └── test_api.py
@@ -248,7 +276,7 @@ sebi-rag-bot/
 - Python 3.11 or higher
 - Node.js 18+ (for frontend)
 - Groq API Key ([console.groq.com](https://console.groq.com))
-- Qdrant Cloud instance or local Qdrant container
+- Optional: Qdrant Cloud (`QDRANT_URL` and `QDRANT_API_KEY`). Without both, the app uses an embedded local store in `./qdrant_data` (one process at a time)
 
 ### 1. Backend Setup
 
@@ -273,8 +301,9 @@ cp .env.example .env
 # Edit .env with your GROQ_API_KEY, QDRANT_URL, QDRANT_API_KEY
 
 # Ingest and index regulatory corpus
-python scripts/create_sample_docs.py
-python scripts/ingest_docs.py
+# Put the five source PDFs in data/ (names and versions: Section 5).
+# scripts/create_sample_docs.py only writes SYNTHETIC demo PDFs to data_demo/; it never touches data/.
+python scripts/ingest_docs.py   # deletes and refills the sebi_rbi_docs collection
 
 # Run tests
 pytest tests/ -v
@@ -313,17 +342,19 @@ docker compose up
 | `GET` | `/` | Service metadata and endpoint catalog |
 | `GET` | `/health` | Liveness and health check |
 | `POST` | `/query` | Execute multi-agent RAG / quant workflow |
-| `GET` | `/eval-summary` | RAGAS evaluation report data |
+| `GET` | `/eval-summary` | Serves `eval/ragas_report.json` (custom LLM-judge run) |
 
 ### Sample Request (`POST /query`)
 
 ```bash
 curl -X POST http://localhost:8000/query \
   -H "Content-Type: application/json" \
-  -d '{"question": "What threshold triggers a mandatory open offer under SEBI SAST?"}'
+  -d '{"question": "Within how many hours must a listed entity disclose a Schedule III Part A event?"}'
 ```
 
 ### Sample Response (`200 OK`)
+
+> **Illustrative shape only.** The JSON below was written by hand, not captured from the API; its values are not results. By the code, real responses report `agent_used` as `__end__` (to be confirmed on the live service). To be replaced by a captured response.
 
 ```json
 {
@@ -347,7 +378,7 @@ curl -X POST http://localhost:8000/query \
 ### Backend on Render
 - Configured via `render.yaml` as a Web Service.
 - Runtime: Python 3 with `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`.
-- Set environment variables: `GROQ_API_KEY`, `GROQ_MODEL`, `P1_API_URL`, `QDRANT_URL`, `QDRANT_API_KEY`.
+- Set environment variables: `GROQ_API_KEY`, `GROQ_MODEL`, `P1_API_URL`, `QDRANT_URL`, `QDRANT_API_KEY`. Without `QDRANT_URL` and `QDRANT_API_KEY` the host has no index and every query is refused. `RAG_RELEVANCE_THRESHOLD` is optional (default 0.40).
 
 ### Frontend on Vercel
 - Root directory set to `frontend`.
@@ -372,12 +403,25 @@ curl -X POST http://localhost:8000/query \
 - **Corpus Breadth**: Indexed with 5 representative statutory frameworks rather than the complete gazette of SEBI Master Circulars and legal precedents.
 - **Text-Only Extraction**: PyMuPDF extracts plain-text paragraphs; complex financial ratio tables, schedules, and penalty formulas are not extracted via computer vision / table transformer models.
 - **In-Memory BM25 Index**: The BM25 index is loaded into memory on worker startup from Qdrant scroll; it lacks persistent disk serialization.
+- **Relevance floor is shallow**: it gates on the top dense cosine only. In a calibration run (k=5; results not saved to json) 33 on-topic questions scored >= 0.489, 4 far-off queries <= 0.249, and 8 near-domain queries 0.239 to 0.506; at 0.40 it refused 0/33 on-topic, 4/4 far-off and 5/8 near-domain. SEBI chairman salary, RBI repo rate and a Reliance share price still pass; only the prompt instruction (unmeasured) stands between those and an answer.
+- **Retrieval misses**: held-out Recall@5 is 10/12, MRR 0.4319; known misses RC-01, RC-03, HO-5, HO-9. Chunks are built per page, so a clause that continues over a page break is split and may lose its heading.
+- **No BM25 stemming**: inflected forms ("allotted" vs "allotment") do not match in the sparse signal.
+- **Tiny evaluation sets**: 11 dev, 12 held-out and 10 generation questions. One question moves Recall@5 by 8 to 9 points; no confidence intervals.
+- **Self-judged generation scores**: the same model answers and judges, the judge parser takes the first number in a reply, sampling is unseeded (run-to-run gap about 0.06), and all three scores are below their own targets.
+- **Negative result**: raising chunk overlap from 64 to 200 helped the dev set and hurt held-out 2 (5/6 -> 3/6); reverted.
+- **Duplicate chunks**: 12 of 3868 chunks are exact duplicates (6 groups).
+- **Source quality**: the RBI document is a June 2026 draft, not final. Footnote stripping is by font size and leaves residual fragments (10 in ICDR, 4 in LODR). `page` is the PDF page index, not the printed page number.
+- **Citations are not verified**: regulation names in an answer are written by the LLM; the code checks nothing.
+- **quant_agent defaults**: when the Volatility API omits Sharpe or drawdown fields, `quant_agent` substitutes hard-coded constants (0.968, 0.873, -25.92%) and presents them as data. Treat quant answers as unverified unless the API returned the fields.
 - **Single-Turn Context**: Operates primarily as a single-turn Q&A engine; does not maintain multi-turn conversational coreference resolution across separate legal acts.
 
 ---
 
 ## 15. Roadmap / Future Expansion
 
+- [ ] **BM25 stemming**: not planned for this release.
+- [ ] **Heading-prefixed chunks** (prepend the regulation heading to each chunk): not planned for this release.
+- [ ] **Judge-parser check**: compare the first-number parse against the raw judge replies (RAG-04 relevancy 0.2): not planned for this release.
 - [ ] **Full Gazette Ingestion**: Expand corpus to encompass full SEBI Master Circulars, PIT (Prohibition of Insider Trading), and AIF regulations.
 - [ ] **Table-Aware Document Extraction**: Integrate Table Transformer / Camelot for structural extraction of financial ratio tables and disclosure matrices.
 - [ ] **Two-Stage Cross-Encoder Reranking**: Deploy a cross-encoder (`bge-reranker-large`) over top-20 hybrid candidates to optimize top-5 precision.

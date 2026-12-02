@@ -44,6 +44,7 @@ interface ChatMessage {
 
 interface EvalReport {
   judge_model?: string
+  num_test_cases?: number
   faithfulness?: number
   answer_relevancy?: number
   context_recall?: number
@@ -57,9 +58,9 @@ const SAMPLE_QUESTIONS = [
     tag: 'LODR'
   },
   {
-    title: 'Open Offer Triggers',
-    query: "What threshold triggers a mandatory open offer under SEBI SAST Regulations?",
-    tag: 'SAST'
+    title: 'Disclosure Deadline',
+    query: "Within how many hours must a listed entity disclose a Schedule III Part A event?",
+    tag: 'LODR R30'
   },
   {
     title: 'IPO Promoters Lock-in',
@@ -84,12 +85,12 @@ export default function Home() {
       id: 'welcome',
       role: 'assistant',
       content:
-        "Hello! I am the **SEBI Compliance & Regulatory Assistant**.\n\nI provide **auditable, zero-hallucination compliance answers** grounded in official regulations (SEBI LODR, SEBI SAST, SEBI ICDR, RBI Model Risk Directions, and DPDPA 2023), powered by **Hybrid Retrieval** (BM25 + Qdrant + CrossEncoder) and **Groq 120B inference**.\n\nYou can also query real-time market regimes and volatility intelligence from Platform 1.",
+        "Hello! I am the **SEBI Compliance & Regulatory Assistant**.\n\nI provide **compliance answers** grounded in retrieved passages of official regulations (answers can still be wrong; check the cited passages) (SEBI LODR, SEBI SAST, SEBI ICDR, RBI model risk draft guidance, and DPDPA 2023), powered by **Hybrid Retrieval** (BM25 + Qdrant dense search) and **Groq 120B inference**.\n\nYou can also query real-time market regimes and volatility intelligence from Platform 1.",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       sources: [
-        { source: 'sebi_lodr_2015.pdf', page: 1, text: 'Listing Obligations and Disclosure Requirements' },
-        { source: 'sebi_sast_regulations.pdf', page: 1, text: 'Substantial Acquisition of Shares and Takeovers' },
-        { source: 'dpdpa_2023.pdf', page: 1, text: 'Digital Personal Data Protection Act 2023' }
+        
+        
+        
       ],
       agent_used: 'rag_agent'
     }
@@ -199,7 +200,7 @@ export default function Home() {
 
     try {
       setTimeout(() => setLoadingStep('Hybrid dense + BM25 retrieval across regulations...'), 600)
-      setTimeout(() => setLoadingStep('CrossEncoder reranking & Groq 120B reasoning...'), 1400)
+      setTimeout(() => setLoadingStep('Fusing dense + BM25 scores & Groq 120B reasoning...'), 1400)
 
       const response = await fetch(`${API_BASE}/query`, {
         method: 'POST',
@@ -257,7 +258,7 @@ export default function Home() {
         <title>SEBI RAG Bot — Compliance & Volatility Intelligence</title>
         <meta
           name="description"
-          content="Multi-agent compliance assistant for SEBI, RBI, and DPDPA regulations with zero-hallucination hybrid retrieval and real-time market volatility intelligence."
+          content="Multi-agent compliance assistant for SEBI, RBI, and DPDPA regulations with hybrid retrieval and real-time market volatility intelligence."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
@@ -322,16 +323,16 @@ export default function Home() {
               )}
             </button>
 
-            {/* RAGAS Eval Button */}
+            {/* Eval button */}
             <button
               onClick={() => setShowEvalModal(!showEvalModal)}
               className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700/80 border border-gray-700/80 transition-all text-gray-200"
             >
               <Activity className="h-3.5 w-3.5 text-cyan-400" />
-              <span className="hidden sm:inline">RAGAS Quality</span>
+              <span className="hidden sm:inline">LLM-judge eval</span>
               {evalData?.faithfulness && (
                 <span className="text-[11px] font-mono text-emerald-400 font-semibold ml-1">
-                  {(evalData.faithfulness * 100).toFixed(0)}%
+                  faith {evalData.faithfulness.toFixed(2)}
                 </span>
               )}
             </button>
@@ -339,14 +340,14 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Live RAGAS & Benchmark Banner / Modal */}
+      {/* Eval panel (reads /eval-summary) */}
       {showEvalModal && (
         <div className="border-b border-gray-800 bg-[#0f172a] px-4 py-4 sm:px-6 animate-in slide-in-from-top duration-200">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-400" />
-                <h3 className="text-sm font-semibold text-white">System Verification & RAGAS Benchmarks</h3>
+                <h3 className="text-sm font-semibold text-white">Evaluation: custom LLM judge, 10 questions, self-judged</h3>
               </div>
               <button
                 onClick={() => setShowEvalModal(false)}
@@ -360,7 +361,7 @@ export default function Home() {
               <div className="p-3 rounded-xl bg-gray-900/90 border border-gray-800">
                 <div className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Faithfulness</div>
                 <div className="text-xl font-bold text-emerald-400 font-mono mt-1">
-                  {evalData?.faithfulness ? `${(evalData.faithfulness * 100).toFixed(1)}%` : '90.0%'}
+                  {evalData?.faithfulness != null ? evalData.faithfulness.toFixed(3) : 'n/a'}
                 </div>
                 <div className="text-[10px] text-gray-500 mt-0.5">Target: &gt; 85% · Grounded claims</div>
               </div>
@@ -368,7 +369,7 @@ export default function Home() {
               <div className="p-3 rounded-xl bg-gray-900/90 border border-gray-800">
                 <div className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Relevancy</div>
                 <div className="text-xl font-bold text-cyan-400 font-mono mt-1">
-                  {evalData?.answer_relevancy ? `${(evalData.answer_relevancy * 100).toFixed(1)}%` : '90.0%'}
+                  {evalData?.answer_relevancy != null ? evalData.answer_relevancy.toFixed(3) : 'n/a'}
                 </div>
                 <div className="text-[10px] text-gray-500 mt-0.5">Target: &gt; 80% · Directly answers</div>
               </div>
@@ -376,21 +377,21 @@ export default function Home() {
               <div className="p-3 rounded-xl bg-gray-900/90 border border-gray-800">
                 <div className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Context Recall</div>
                 <div className="text-xl font-bold text-blue-400 font-mono mt-1">
-                  {evalData?.context_recall ? `${(evalData.context_recall * 100).toFixed(1)}%` : '95.0%'}
+                  {evalData?.context_recall != null ? evalData.context_recall.toFixed(3) : 'n/a'}
                 </div>
                 <div className="text-[10px] text-gray-500 mt-0.5">Target: &gt; 85% · Retains ground truth</div>
               </div>
 
               <div className="p-3 rounded-xl bg-gray-900/90 border border-gray-800">
-                <div className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Recall@5</div>
-                <div className="text-xl font-bold text-indigo-400 font-mono mt-1">100%</div>
-                <div className="text-[10px] text-gray-500 mt-0.5">8/8 Exact Rank-1 Matches</div>
+                <div className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Held-out Recall@5</div>
+                <div className="text-xl font-bold text-indigo-400 font-mono mt-1">10/12</div>
+                <div className="text-[10px] text-gray-500 mt-0.5">2 held-out sets, top-5 string match</div>
               </div>
 
               <div className="p-3 rounded-xl bg-gray-900/90 border border-gray-800 col-span-2 sm:col-span-1">
                 <div className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Judge Model</div>
-                <div className="text-sm font-semibold text-purple-300 truncate mt-1">Groq 120B</div>
-                <div className="text-[10px] text-gray-500 mt-0.5">Free tier · Zero hallucination</div>
+                <div className="text-sm font-semibold text-purple-300 truncate mt-1">gpt-oss-120b (self-judged)</div>
+                <div className="text-[10px] text-gray-500 mt-0.5">Free tier · custom prompts, not ragas</div>
               </div>
             </div>
           </div>
@@ -575,7 +576,7 @@ export default function Home() {
           </form>
           <div className="mt-2 text-center">
             <span className="text-[11px] text-gray-500">
-              Zero hallucination: Claims strictly inferable from official PDFs. Citations verified via RAGAS.
+              Answers are generated from retrieved passages and can be wrong. Check the cited passages. Not legal advice.
             </span>
           </div>
         </div>

@@ -1,9 +1,10 @@
-"""Generate authentic regulatory sample PDFs for SEBI, RBI, and DPDPA compliance."""
+"""Generate SYNTHETIC demo PDFs (hand-written text, NOT the official regulations) into data_demo/.
+Never writes to data/. Not used for any reported number."""
 import os
 from pathlib import Path
 import pymupdf as fitz
 
-DATA_DIR = Path("data")
+DATA_DIR = Path("data_demo")
 DATA_DIR.mkdir(exist_ok=True)
 
 DOCUMENTS = {
@@ -135,10 +136,10 @@ def create_pdf(filename: str, sections: list):
     print(f"Created {pdf_path} ({len(sections)} pages)")
 
 def main():
-    print("Generating regulatory sample PDFs in data/ ...")
+    print("Generating SYNTHETIC demo PDFs in data_demo/ ...")
     for fname, sections in DOCUMENTS.items():
         create_pdf(fname, sections)
-    print("Successfully generated all 5 PDFs.")
+    print("Generated 5 SYNTHETIC PDFs in data_demo/ (not for reported results).")
 
 if __name__ == "__main__":
     main()
