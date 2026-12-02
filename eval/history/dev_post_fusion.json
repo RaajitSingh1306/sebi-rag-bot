@@ -1,0 +1,291 @@
+{
+  "metric": "Recall@5 & MRR",
+  "num_test_cases": 11,
+  "recall_at_k": 0.8182,
+  "mrr": 0.6545,
+  "k": 5,
+  "run": {
+    "timestamp_utc": "2026-11-30T07:19:01+00:00",
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "fastembed": "0.9.1",
+      "rank-bm25": "0.2.2",
+      "qdrant-client": "1.20.0",
+      "numpy": "2.4.6"
+    },
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "dense_active": true,
+    "fusion": "0.60*dense + 0.40*bm25/max_bm25",
+    "n_chunks": 3868,
+    "corpus_sha256": "001ec4914b75bf3e9f4a731e067e2ab881f67abf26fcb66a93cd0128a39cc2dc",
+    "corpus_note": "REAL official texts: SEBI LODR (amended to Jan 22 2026), SEBI SAST (Dec 5 2025), SEBI ICDR (Dec 5 2025), DPDP Act 2023, RBI draft model-risk guidance (June 2026 draft, not final). Amendment footnotes stripped by font size; ~0.4% residual footnote lines.",
+    "seed": "none (deterministic: no sampling, no training)"
+  },
+  "details": [
+    {
+      "id": "RC-01",
+      "query": "What acquisition makes an open offer mandatory under the SAST regulations?",
+      "hit": false,
+      "rank": null,
+      "expected_source": "sebi_sast_regulations.pdf",
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8016534955301298,
+          "snippet": "for the acquisition attracting the obligation to make an open offer under these regulations or for t"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7685401610097435,
+          "snippet": "level at which the obligation to make an open offer would be attracted under sub- regulation (2) of "
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7648900218432075,
+          "snippet": "acting in concert shall pay the difference between the highest acquisition price and the offer price"
+        }
+      ]
+    },
+    {
+      "id": "RC-02",
+      "query": "How large must an open offer be, as a share of the target company?",
+      "hit": true,
+      "rank": 5,
+      "expected_source": "sebi_sast_regulations.pdf",
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8072782130998251,
+          "snippet": "(2) Where an open offer is made conditional upon minimum level of acceptances, the acquirer and pers"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7805030907393363,
+          "snippet": "20 of these regulations upon any other person making an open offer for acquiring shares of the targe"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.778242453190716,
+          "snippet": "level at which the obligation to make an open offer would be attracted under sub- regulation (2) of "
+        }
+      ]
+    },
+    {
+      "id": "RC-03",
+      "query": "How much money must an acquirer put in escrow before an open offer?",
+      "hit": false,
+      "rank": null,
+      "expected_source": "sebi_sast_regulations.pdf",
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8248354637794505,
+          "snippet": "be in favour of the manager to the open offer and shall be kept valid throughout the offer period an"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7901890649213099,
+          "snippet": "for a revised letter of offer and shall deal with the revised letter of offer in accordance with sub"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7866377101600985,
+          "snippet": "of cash to the special escrow account, on the expiry of thirty days from the completion of payment o"
+        }
+      ]
+    },
+    {
+      "id": "RC-04",
+      "query": "What share of a listed company's board must be non-executive, and how many must be independent when the chairperson is non-executive?",
+      "hit": true,
+      "rank": 1,
+      "expected_source": "sebi_lodr_2015.pdf",
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8612727141815057,
+          "snippet": "board of directors shall comprise of non-executive directors; (b)where the chairperson of the board "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8136529167017381,
+          "snippet": "least one independent woman director [***]; [***] (b)where the chairperson of the board of directors"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7117686064998945,
+          "snippet": "; (b)all directors of the committee shall be non-executive directors; and (c)at least [two-thirds] o"
+        }
+      ]
+    },
+    {
+      "id": "RC-05",
+      "query": "Within how many hours must a listed entity disclose a Schedule III Part A event?",
+      "hit": true,
+      "rank": 2,
+      "expected_source": "sebi_lodr_2015.pdf",
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.830181094183826,
+          "snippet": "in Part E of Schedule III, as soon as reasonably possible but not later than twenty four hours from "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7950285368083782,
+          "snippet": "minutes or three hours, as applicable, from closure of such meeting for the day on which it has been"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7443788105223348,
+          "snippet": "shall be made to the stock exchange(s) within seventy-two hours of receipt of the notice by the list"
+        }
+      ]
+    },
+    {
+      "id": "RC-06",
+      "query": "What net tangible assets must an issuer have to be eligible for an IPO?",
+      "hit": true,
+      "rank": 1,
+      "expected_source": "sebi_icdr_2018.pdf",
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6622794687747955,
+          "snippet": "only if: a) it has net tangible assets of at least three crore rupees, calculated on a restated and "
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.626009060524144,
+          "snippet": "stock exchange having nationwide trading terminals, other than SME exchange; (ff)\u201cnet offer\u201d means a"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6211166610925286,
+          "snippet": "of such rights are made in the draft offer document and offer document.] [(c)] fully paid-up outstan"
+        }
+      ]
+    },
+    {
+      "id": "RC-07",
+      "query": "How long are shares allotted to anchor investors locked in?",
+      "hit": true,
+      "rank": 1,
+      "expected_source": "sebi_icdr_2018.pdf",
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.8046904937661856,
+          "snippet": "shall not be refunded to the anchor investors and the anchor investor shall be allotted the securiti"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7935520953833585,
+          "snippet": "of 90 days on fifty per cent of the shares allotted to the anchor investors from the date of allotme"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7271593332290649,
+          "snippet": "of the loan. (3) The specified securities that are locked-in may be transferable in accordance with "
+        }
+      ]
+    },
+    {
+      "id": "RC-08",
+      "query": "Who must a data fiduciary inform when a personal data breach happens?",
+      "hit": true,
+      "rank": 1,
+      "expected_source": "dpdpa_2023.pdf",
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8645142990197621,
+          "snippet": "data breach. (6) In the event of a personal data breach, the Data Fiduciary shall give the Board and"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8079634158041561,
+          "snippet": "of a personal data breach, and to inquire into such personal data breach and impose penalty as provi"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.778113572527761,
+          "snippet": "accuracy and consistency. (4) A Data Fiduciary shall implement appropriate technical and organisatio"
+        }
+      ]
+    },
+    {
+      "id": "RC-09",
+      "query": "What is the maximum penalty if a data fiduciary fails to keep reasonable security safeguards?",
+      "hit": true,
+      "rank": 2,
+      "expected_source": "dpdpa_2023.pdf",
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8106421577636086,
+          "snippet": "accuracy and consistency. (4) A Data Fiduciary shall implement appropriate technical and organisatio"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7336780484249075,
+          "snippet": "SEC. 1] THE GAZETTE OF INDIA EXTRAORDINARY 21 THE SCHEDULE [See section 33 (1)] Sl. No. Breach of pr"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5787486068978247,
+          "snippet": "data breach. (6) In the event of a personal data breach, the Data Fiduciary shall give the Board and"
+        }
+      ]
+    },
+    {
+      "id": "RC-10",
+      "query": "Must third-party models be independently validated by a regulated entity under the RBI draft?",
+      "hit": true,
+      "rank": 1,
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7085634699921322,
+          "snippet": "Guidance on Regulatory Principles for Model Risk Management, 2026 CHAPTER \u2013 V - Specific Models A. T"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5808107274287706,
+          "snippet": "48. An RE should ensure that contractual arrangements governing third-party models include provision"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5698472183467813,
+          "snippet": "11 E. Change Management ............................................................................"
+        }
+      ]
+    },
+    {
+      "id": "RC-11",
+      "query": "How does the RBI draft expect models to be tiered by risk?",
+      "hit": true,
+      "rank": 1,
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7233356166182316,
+          "snippet": "as appropriate. A. Risk based Model Tiering 17. An RE should establish and implement a risk-based mo"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6733254826127112,
+          "snippet": "frequency, and methods and techniques; (ii) approval structure, i.e., models with \u2018high\u2019 or equivale"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6575975657714026,
+          "snippet": "governance and risk management including model risk tiering, lifecycle management including validati"
+        }
+      ]
+    }
+  ]
+}

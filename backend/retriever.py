@@ -210,9 +210,26 @@ class HybridRetriever:
                         "sparse_score": score
                     }
 
-        candidate_list = list(candidates.values())[:20]
+        candidate_list = list(candidates.values())  # all candidates are scored on both signals below
         if not candidate_list:
             return []
+
+        # 2b. Score every candidate on BOTH signals: a signal the other retriever missed is computed, not set to 0
+        if self.bm25 and self.chunks:
+            _bm = self.bm25.get_scores(tokenize_for_bm25(query))
+            _pos = {c.get("text", ""): i for i, c in enumerate(self.chunks)}
+            for item in candidates.values():
+                if item["sparse_score"] == 0.0 and item["text"] in _pos:
+                    item["sparse_score"] = float(_bm[_pos[item["text"]]])
+        if query_vector is not None:
+            _q = np.asarray(query_vector, dtype="float32")
+            for item in candidates.values():
+                if item["dense_score"] == 0.0:
+                    _v = self.encode_text(item["text"])
+                    if _v is not None:
+                        _v = np.asarray(_v, dtype="float32")
+                        _den = float(np.linalg.norm(_v) * np.linalg.norm(_q))
+                        item["dense_score"] = float(np.dot(_v, _q) / _den) if _den else 0.0
 
         # 3. Hybrid scoring (60% dense + 40% sparse)
         max_sparse = max([item["sparse_score"] for item in candidate_list] + [0.0])
