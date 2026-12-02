@@ -354,20 +354,44 @@ curl -X POST http://localhost:8000/query \
 
 ### Sample Response (`200 OK`)
 
-> **Illustrative shape only.** The JSON below was written by hand, not captured from the API; its values are not results. By the code, real responses report `agent_used` as `__end__` (to be confirmed on the live service). To be replaced by a captured response.
+> Captured from the live Render service (commit 8c9584a, 2026-12-02), not hand-written. Chunk text is cut to 150 characters and scores are rounded to 4 places. `agent_used` is `__end__` because both agents return it, so it does not name the agent that answered.
 
 ```json
 {
-  "answer": "Under SEBI SAST Regulations, an acquirer who acquires shares or voting rights exceeding 25% of the total shares or voting rights of the target company must make a mandatory open offer to public shareholders for at least 26% of total shares...",
+  "answer": "A listed entity must disclose a Schedule\u202fIII\u202fPart\u202fA event **within 12\u202fhours of the occurrence of the event or information when the event originates within the listed entity, and within 24\u202fhours when the event originates outside the listed entity**\u3010Source\u202f2:\u202fsebi_lodr_2015.pdf\u202f(Page\u202f58)\u3011.  \n\n*If the disclosure is made after the prescribed timeline, the entity must also provide an explanation for the delay (see Source\u202f1,\u202fPage\u202f145).*",
   "sources": [
     {
-      "source": "sebi_sast_regulations.pdf",
-      "page": 2,
-      "text": "Regulation 3(1): No acquirer shall acquire shares...",
-      "score": 0.847
+      "source": "sebi_lodr_2015.pdf",
+      "page": 145,
+      "text": "in Part E of Schedule III, as soon as reasonably possible but not later than twenty four hours from occurrence of the event or information: Provided t",
+      "score": 0.8302
+    },
+    {
+      "source": "sebi_lodr_2015.pdf",
+      "page": 58,
+      "text": "minutes or three hours, as applicable, from closure of such meeting for the day on which it has been considered.] (ii) twelve hours from the occurrenc",
+      "score": 0.795
+    },
+    {
+      "source": "sebi_lodr_2015.pdf",
+      "page": 58,
+      "text": "shall be made to the stock exchange(s) within seventy-two hours of receipt of the notice by the listed entity:] Provided [further] that disclosure wit",
+      "score": 0.7444
+    },
+    {
+      "source": "sebi_lodr_2015.pdf",
+      "page": 61,
+      "text": "(12) In case where an event occurs or an information is available with the listed entity, which has not been indicated in Para A or B of Part A of Sch",
+      "score": 0.6954
+    },
+    {
+      "source": "sebi_lodr_2015.pdf",
+      "page": 58,
+      "text": "closes after normal trading hours of that day but more than three hours before the beginning of the normal trading hours of the next trading day, the ",
+      "score": 0.6819
     }
   ],
-  "agent_used": "rag_agent"
+  "agent_used": "__end__"
 }
 ```
 
@@ -376,8 +400,8 @@ curl -X POST http://localhost:8000/query \
 ## 12. Deployment
 
 ### Backend on Render
-- Configured via `render.yaml` as a Web Service.
-- Runtime: Python 3 with `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`.
+- The live service builds from the `Dockerfile` (Docker runtime, as the Render build log shows); `render.yaml` describes a Python-runtime service and is not what the live service uses.
+- Start command (Dockerfile): `uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}`.
 - Set environment variables: `GROQ_API_KEY`, `GROQ_MODEL`, `P1_API_URL`, `QDRANT_URL`, `QDRANT_API_KEY`. Without `QDRANT_URL` and `QDRANT_API_KEY` the host has no index and every query is refused. `RAG_RELEVANCE_THRESHOLD` is optional (default 0.40).
 
 ### Frontend on Vercel
@@ -413,6 +437,8 @@ curl -X POST http://localhost:8000/query \
 - **Source quality**: the RBI document is a June 2026 draft, not final. Footnote stripping is by font size and leaves residual fragments (10 in ICDR, 4 in LODR). `page` is the PDF page index, not the printed page number.
 - **Citations are not verified**: regulation names in an answer are written by the LLM; the code checks nothing.
 - **quant_agent defaults**: when the Volatility API omits Sharpe or drawdown fields, `quant_agent` substitutes hard-coded constants (0.968, 0.873, -25.92%) and presents them as data. Treat quant answers as unverified unless the API returned the fields.
+- **Silent index failure**: if Qdrant rejects or drops the connection, the retriever only prints a warning, `/health` stays green and every query gets the refusal text. Seen on Render on 2026-12-02: a wrong `QDRANT_API_KEY` returned 403; fixed by re-entering the key and redeploying (the chunk list is loaded once per process).
+- **`agent_used` is not informative**: both agents return `__end__`, so the UI badge cannot tell a quant answer from a RAG answer (by code reading).
 - **Single-Turn Context**: Operates primarily as a single-turn Q&A engine; does not maintain multi-turn conversational coreference resolution across separate legal acts.
 
 ---
