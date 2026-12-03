@@ -130,10 +130,15 @@ The table lists requirements.txt lower bounds; installed versions of each evalua
   - `sebi_lodr_2015.pdf`: SEBI LODR Regulations, 2015, amended to 22 Jan 2026 (231 pages).
   - `sebi_sast_regulations.pdf`: SEBI SAST Regulations, 2011, as of 5 Dec 2025 (79 pages).
   - `sebi_icdr_2018.pdf`: SEBI ICDR Regulations, 2018, as of 5 Dec 2025 (482 pages).
-  - `rbi_model_risk_guidance_draft_2026.pdf`: RBI model risk management guidance, June 2026 **draft, not final** (16 pages).
+  - `rbi_model_risk_guidance_draft_2026.pdf`: RBI Guidance on Regulatory Principles for Model Risk Management, 2026, June 2026 **draft, not final** (16 pages).
   - `dpdpa_2023.pdf`: Digital Personal Data Protection Act, 2023 (gazette 11 Aug 2023) (21 pages).
 - **Volume**: 829 pages -> 3868 chunks (`n_chunks` in `eval/*.json`; corpus SHA-256 `001ec4914b75bf3e9f4a731e067e2ab881f67abf26fcb66a93cd0128a39cc2dc`). 12 of the 3868 chunks are exact duplicates (6 groups; ICDR pages 119 and 205 print the same clause); not removed.
-- **Provenance**: PDF source URLs and download dates: not recorded. Date range of the text: the amendment dates above (latest 22 Jan 2026); the RBI text is a June 2026 draft.
+- **Provenance**: all five PDFs were downloaded on 30 Nov 2026 from the publishers' pages below. Date range of the text: the amendment dates above (latest 22 Jan 2026); the RBI text is a June 2026 draft (its page is dated "June xx, 2026").
+  - SAST: https://www.sebi.gov.in/legal/regulations/dec-2025/securities-and-exchange-board-of-india-substantial-acquisition-of-shares-and-takeovers-regulations-2011-last-amended-on-december-5-2025-_98643.html
+  - ICDR: https://www.sebi.gov.in/legal/regulations/dec-2025/securities-and-exchange-board-of-india-issue-of-capital-and-disclosure-requirements-regulations-2018-last-amended-on-december-05-2025-_98695.html
+  - LODR: https://www.sebi.gov.in/legal/regulations/jan-2026/securities-and-exchange-board-of-india-listing-obligations-and-disclosure-requirements-regulations-2015-last-amended-on-january-22-2026-_99375.html
+  - DPDP Act 2023: https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf
+  - RBI draft (PDF): https://rbidocs.rbi.org.in/rdocs/Content/PDFs/DRAFTGUIDANCE24062026FF12A4FF7BC84E8887009D5C5365F8BF.PDF (page: https://www.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5089)
 - **Chunking Strategy**: Built page by page (a chunk never crosses a page break); target 512 characters, 64-character overlap trimmed to a whole word by `_word_safe_tail()`. Small-font amendment footnotes are dropped by font size (below 0.92 x body size) before chunking; a dry run found residual fragments: 10 "w.e.f." in ICDR, 3 "w.e.f." and 1 "Inserted by" in LODR.
 - **Embeddings**: `all-MiniLM-L6-v2` (384-dimensional dense vectors normalized for cosine similarity).
 - **Indexing**: collection `sebi_rbi_docs` (3868 points) in Qdrant Cloud, or an embedded local store in `./qdrant_data` when `QDRANT_URL` and `QDRANT_API_KEY` are not both set. The BM25Okapi index is built in memory at startup from the stored chunk texts (stop-word filter, no stemming). Cloud and local gave identical ranks on both held-out sets (same corpus hash).
