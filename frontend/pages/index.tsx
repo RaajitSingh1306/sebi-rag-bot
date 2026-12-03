@@ -85,7 +85,7 @@ export default function Home() {
       id: 'welcome',
       role: 'assistant',
       content:
-        "Hello! I am the **SEBI Compliance & Regulatory Assistant**.\n\nI provide **compliance answers** grounded in retrieved passages of official regulations (answers can still be wrong; check the cited passages) (SEBI LODR, SEBI SAST, SEBI ICDR, RBI model risk draft guidance, and DPDPA 2023), powered by **Hybrid Retrieval** (BM25 + Qdrant dense search) and **Groq 120B inference**.\n\nYou can also query real-time market regimes and volatility intelligence from Platform 1.",
+        "Hello! I am the **SEBI Compliance & Regulatory Assistant**.\n\nI provide **compliance answers** grounded in retrieved passages of official regulations (SEBI LODR, SEBI SAST, SEBI ICDR, RBI model risk draft guidance, and DPDPA 2023), powered by **Hybrid Retrieval** (BM25 + Qdrant dense search) and **Groq 120B inference**.\n\nYou can also query real-time market regimes and volatility intelligence from Platform 1.",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       sources: [
         
@@ -277,7 +277,7 @@ export default function Home() {
                   SEBI RAG Bot
                 </h1>
                 <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-700/50 tracking-wider">
-                  Auditable RAG
+                  RAG over 5 regulation PDFs
                 </span>
               </div>
               <p className="text-xs text-gray-400 hidden sm:block">
