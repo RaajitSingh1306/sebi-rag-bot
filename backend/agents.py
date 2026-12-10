@@ -126,7 +126,6 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
                 ))
             ],
             "sources": [],
-            "next_agent": "__end__"
         }
 
     # Format context and citations
@@ -165,7 +164,6 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
             return {
                 "messages": [AIMessage(content=answer)],
                 "sources": sources_summary,
-                "next_agent": "__end__"
             }
         except Exception as e:
             print(f"RAG agent Groq LLM call failed: {e}")
@@ -177,7 +175,6 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
                     return {
                         "messages": [AIMessage(content=answer)],
                         "sources": sources_summary,
-                        "next_agent": "__end__"
                     }
             except Exception as e2:
                 print(f"RAG agent fallback LLM call failed: {e2}")
@@ -193,86 +190,98 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
     return {
         "messages": [AIMessage(content=fallback_answer)],
         "sources": sources_summary,
-        "next_agent": "__end__"
     }
 
 def quant_agent(state: AgentState) -> Dict[str, Any]:
-    """Fetch real-time market data and volatility regimes from P1 API and format answer."""
+    """Fetch real-time market data and volatility regimes from VIP API and format answer."""
     messages = state.get("messages", [])
     user_query = messages[-1].content if messages else ""
 
-    p1_url = os.getenv("P1_API_URL", "http://localhost:8000").rstrip("/")
+    p1_url = os.getenv("P1_API_URL", "https://volatility-intelligence-platform.onrender.com").rstrip("/")
     market_data = None
     error_msg = None
 
     try:
-        with httpx.Client(timeout=4.0) as client:
-            resp_curr = client.get(f"{p1_url}/current")
-            resp_stats = client.get(f"{p1_url}/stats")
+        with httpx.Client(timeout=8.0) as client:
+            resp_curr = client.get(f"{p1_url}/forecast/latest")
+            resp_bt = client.get(f"{p1_url}/backtest")
             if resp_curr.status_code == 200:
-                curr_json = resp_curr.json()
-                stats_json = resp_stats.json() if resp_stats.status_code == 200 else {}
-                market_data = {"current": curr_json, "stats": stats_json}
+                latest_json = resp_curr.json()
+                bt_json = resp_bt.json() if resp_bt.status_code == 200 else {}
+                market_data = {"latest": latest_json, "backtest": bt_json}
             else:
-                error_msg = f"P1 API returned HTTP status {resp_curr.status_code}"
+                error_msg = f"Volatility API returned HTTP status {resp_curr.status_code}"
     except Exception as e:
-        error_msg = f"Could not reach Platform 1 Volatility API at {p1_url} ({str(e)})"
+        error_msg = f"Could not reach Volatility API at {p1_url} ({str(e)})"
 
     if error_msg or not market_data:
         fallback = (
-            f"Platform 1 Volatility API is currently unavailable ({error_msg or 'No response'}). "
-            f"Ensure the volatility-intelligence-platform service is running at {p1_url} to access live regime classifications, "
-            f"GARCH forecasts, and backtest statistics."
+            f"Volatility Intelligence Platform API is currently unavailable ({error_msg or 'No response'}). "
+            f"Ensure the service is reachable at {p1_url} to access live regime classifications, "
+            f"GARCH/HAR forecasts, and backtest statistics."
         )
         return {
             "messages": [AIMessage(content=fallback)],
-            "sources": [{"source": "Platform 1 API (Offline)", "text": fallback, "score": 0.0}],
-            "next_agent": "__end__"
+            "sources": [{"source": "Volatility API (Offline)", "text": fallback, "score": 0.0}],
         }
 
-    curr = market_data.get("current", {}) if isinstance(market_data.get("current"), dict) else {}
-    stats_raw = market_data.get("stats", {})
-    stats = stats_raw if isinstance(stats_raw, dict) else (stats_raw[0] if isinstance(stats_raw, list) and len(stats_raw) > 0 and isinstance(stats_raw[0], dict) else {})
-    
-    current_regime_name = curr.get("regime_name") or curr.get("current_regime") or "Unknown"
-    garch_vol = curr.get("garch_vol_pct") or curr.get("annualized_volatility") or "N/A"
-    close_val = curr.get("close") or "N/A"
-    sharpe_val = stats.get("strategy_sharpe") or stats.get("backtest_sharpe") or "0.968"
-    bh_sharpe_val = stats.get("buy_hold_sharpe") or "0.873"
-    max_dd_val = stats.get("strategy_max_dd") or stats.get("backtest_max_dd") or "-25.92%"
+    latest = market_data.get("latest", {}) if isinstance(market_data.get("latest"), dict) else {}
+    bt = market_data.get("backtest", {}) if isinstance(market_data.get("backtest"), dict) else {}
+    bh = bt.get("buy_and_hold", {}) if isinstance(bt.get("buy_and_hold"), dict) else {}
+    g15 = (bt.get("strategies", {}) or {}).get("garch_target_15", {}) if isinstance(bt.get("strategies"), dict) else {}
+
+    def _pct(val):
+        return f"{float(val) * 100:.2f}%" if isinstance(val, (int, float)) else "N/A"
+
+    def _num(val, fmt=".3f"):
+        return f"{float(val):{fmt}}" if isinstance(val, (int, float)) else "N/A"
+
+    as_of = latest.get("as_of") or "Unknown"
+    regime = latest.get("regime") or "Unknown"
+    p_high = _num(latest.get("p_high_regime"))
+    har_vol = _pct(latest.get("har_vol_ann"))
+    garch_vol = _pct(latest.get("garch_vol_ann"))
+    realized_5d = _pct(latest.get("realized_5d_vol_ann"))
+
+    bh_sharpe = _num(bh.get("sharpe"))
+    bh_dd = _pct(bh.get("max_drawdown"))
+    g15_sharpe = _num(g15.get("sharpe"))
+    g15_dd = _pct(g15.get("max_drawdown"))
 
     context_str = (
-        f"Current Market Regime: {current_regime_name}\n"
-        f"Latest Close: {close_val}\n"
-        f"GARCH Volatility: {garch_vol}%\n"
-        f"Strategy Sharpe: {sharpe_val} vs Buy & Hold Sharpe: {bh_sharpe_val}\n"
-        f"Strategy Max Drawdown: {max_dd_val}"
+        f"As of: {as_of}\n"
+        f"Regime: {regime} (P(high-vol) = {p_high})\n"
+        f"HAR-RV 5d Forecast Vol (ann.): {har_vol}\n"
+        f"GARCH(1,1)-t 5d Forecast Vol (ann.): {garch_vol}\n"
+        f"Realized 5d Vol (ann.): {realized_5d}\n"
+        f"Overlay Backtest (garch_target_15): Sharpe {g15_sharpe}, Max Drawdown {g15_dd}\n"
+        f"Buy & Hold Benchmark: Sharpe {bh_sharpe}, Max Drawdown {bh_dd}"
     )
 
     llm = get_llm()
     if llm:
         try:
-            sys_prompt = "You are a quantitative finance analyst. Summarize the market regime and volatility data clearly and concisely in response to the user query."
+            sys_prompt = (
+                "You are a quantitative finance analyst. Summarize only the provided market regime, "
+                "volatility forecast, and backtest numbers clearly and concisely. Never invent missing metrics."
+            )
             user_prompt = f"MARKET DATA:\n{context_str}\n\nUSER QUESTION:\n{user_query}\n\nANALYSIS:"
             ai_msg = llm.invoke([SystemMessage(content=sys_prompt), HumanMessage(content=user_prompt)])
             return {
                 "messages": [AIMessage(content=ai_msg.content.strip())],
-                "sources": [{"source": f"P1 API ({p1_url}/current)", "text": context_str, "score": 1.0}],
-                "next_agent": "__end__"
+                "sources": [{"source": f"VIP API ({p1_url}/forecast/latest)", "text": context_str, "score": 1.0}],
             }
         except Exception as e:
             print(f"Quant agent Groq LLM call failed: {e}")
 
-    # Formatted deterministic summary
     summary = (
-        f"Current Market Regime: {current_regime_name}.\n"
-        f"GARCH Volatility: {garch_vol}%, Latest Close: {close_val}.\n"
-        f"Quant Performance: Strategy Sharpe {sharpe_val} vs B&H {bh_sharpe_val}, Max Drawdown: {max_dd_val}."
+        f"As of {as_of} — Regime: {regime} (P(high-vol)={p_high}). "
+        f"5d Forecast Vol: HAR-RV {har_vol}, GARCH(1,1)-t {garch_vol} (Realized 5d: {realized_5d}). "
+        f"Overlay garch_target_15 Sharpe {g15_sharpe} (Max DD {g15_dd}) vs Buy & Hold Sharpe {bh_sharpe} (Max DD {bh_dd})."
     )
     return {
         "messages": [AIMessage(content=summary)],
-        "sources": [{"source": f"P1 API ({p1_url})", "text": context_str, "score": 1.0}],
-        "next_agent": "__end__"
+        "sources": [{"source": f"VIP API ({p1_url}/forecast/latest)", "text": context_str, "score": 1.0}],
     }
 
 def route_decision(state: AgentState) -> str:

@@ -33,7 +33,7 @@ def test_query_compliance_endpoint():
     assert len(data["answer"]) > 20
     assert "sources" in data
     assert "agent_used" in data
-    assert data["agent_used"] in ["rag_agent", "quant_agent", "__end__"]
+    assert data["agent_used"] == "rag_agent"
 
 def test_query_quant_endpoint():
     """Verify POST /query routes quant question properly."""
@@ -42,7 +42,7 @@ def test_query_quant_endpoint():
     assert response.status_code == 200
     data = response.json()
     assert "answer" in data
-    assert data.get("agent_used") in ["quant_agent", "__end__"]
+    assert data.get("agent_used") == "quant_agent"
 
 def test_eval_summary_endpoint():
     """Verify GET /eval-summary responds with either report or pending status."""

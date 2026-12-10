@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+venv
+.venv
+qdrant_data
+frontend
+__pycache__
+.pytest_cache
+eval/history

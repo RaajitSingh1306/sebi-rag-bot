@@ -106,3 +106,60 @@ def test_graph_rag_far_off_queries_refused():
         result = graph.invoke({"messages": [HumanMessage(content=q)], "next_agent": "", "sources": []})
         assert "I don't have that information" in result["messages"][-1].content
         assert result.get("sources") == []
+
+
+def test_quant_agent_uses_v2_endpoints_and_no_hardcoded_defaults(monkeypatch):
+    """Verify quant_agent calls /forecast/latest and /backtest and never emits hard-coded Sharpe defaults."""
+    from unittest.mock import MagicMock
+    from backend import agents
+
+    class FakeResp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    called_urls = []
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url):
+            called_urls.append(url)
+            if url.endswith("/forecast/latest"):
+                return FakeResp(200, {
+                    "as_of": "2026-12-09",
+                    "regime": "low-vol",
+                    "p_high_regime": 0.123,
+                    "har_vol_ann": 0.145,
+                    "garch_vol_ann": 0.152,
+                    "realized_5d_vol_ann": 0.138,
+                })
+            if url.endswith("/backtest"):
+                return FakeResp(200, {})  # omit buy_and_hold and strategies
+            return FakeResp(404, {})
+
+    monkeypatch.setattr(agents.httpx, "Client", FakeClient)
+    monkeypatch.setattr(agents, "get_llm", lambda model=None: None)
+
+    out = agents.quant_agent({
+        "messages": [HumanMessage(content="What is the Sharpe ratio and volatility regime?")],
+        "next_agent": "quant_agent",
+        "sources": [],
+    })
+    text = out["messages"][0].content
+    assert any(u.endswith("/forecast/latest") for u in called_urls)
+    assert any(u.endswith("/backtest") for u in called_urls)
+    assert "low-vol" in text
+    assert "N/A" in text
+    for forbidden in ("0.968", "0.873", "-25.92%"):
+        assert forbidden not in text

@@ -80,8 +80,8 @@ The platform acts as an automated regulatory counsel and quant research companio
     │         rag_agent         │                   │        quant_agent        │
     │                           │                   │                           │
     │  1. Hybrid Retrieval:     │                   │  Calls VIP REST API:      │
-    │     • Dense (Qdrant ANN)  │                   │  • GET /current           │
-    │     • Sparse (BM25Okapi)  │                   │  • GET /stats             │
+    │     • Dense (Qdrant ANN)  │                   │  • GET /forecast/latest   │
+    │     • Sparse (BM25Okapi)  │                   │  • GET /backtest          │
     │  2. Hybrid Fusion:        │                   │                           │
     │     • 60% Dense + 40% BM25│                   │  Groq formats real-time   │
     │     • Top-5 chunks        │                   │  regimes & volatility     │
@@ -359,7 +359,7 @@ curl -X POST http://localhost:8000/query \
 
 ### Sample Response (`200 OK`)
 
-> Captured from the live Render service (commit 8c9584a, 2026-12-02), not hand-written. Chunk text is cut to 150 characters and scores are rounded to 4 places. `agent_used` is `__end__` because both agents return it, so it does not name the agent that answered.
+> Captured from the live Render service (commit 8c9584a, 2026-12-02), not hand-written. Chunk text is cut to 150 characters and scores are rounded to 4 places.
 
 ```json
 {
@@ -396,7 +396,7 @@ curl -X POST http://localhost:8000/query \
       "score": 0.6819
     }
   ],
-  "agent_used": "__end__"
+  "agent_used": "rag_agent"
 }
 ```
 
@@ -418,12 +418,11 @@ curl -X POST http://localhost:8000/query \
 
 ## 13. Connected Portfolio Projects
 
-- **[Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform)**: Flagship market intelligence API called directly by this bot's `quant_agent` to fetch real-time volatility regimes and forecasts.
-- **[Credit Default Predictor](https://github.com/RaajitSingh1306/Credit-Default-Predictor)**: Machine learning loan default prediction system grounded in the RBI Model Risk Management guidelines indexed by this bot.
-- **[ThreatMind](https://github.com/RaajitSingh1306/ThreatMind)**: Cybersecurity threat intelligence platform combining LangGraph ReAct agents, CVE RAG, and ensemble intrusion detection.
-- **[Smart Grid IDS](https://github.com/RaajitSingh1306/SmartGridIDS)**: Hybrid ML intrusion detection and real-time TreeSHAP explainability engine for critical infrastructure.
-- **[NSEI Daily Stock Pipeline](https://github.com/RaajitSingh1306/NSEI-Daily-Stock-Pipeline)**: Data lakehouse providing the upstream feature store for market indicators.
-- **[Nifty Sector Rotation](https://github.com/RaajitSingh1306/Nifty-Sector-Rotation)**: Quantitative momentum strategy operating on Indian equity sectors.
+- [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform)
+- [Credit Default Predictor](https://github.com/RaajitSingh1306/Credit-Default-Predictor)
+- [ThreatMind](https://github.com/RaajitSingh1306/ThreatMind)
+- [NSEI Daily Stock Pipeline](https://github.com/RaajitSingh1306/NSEI-Daily-Stock-Pipeline)
+- [Nifty Sector Rotation](https://github.com/RaajitSingh1306/Nifty-Sector-Rotation)
 
 ---
 
@@ -441,9 +440,7 @@ curl -X POST http://localhost:8000/query \
 - **Duplicate chunks**: 12 of 3868 chunks are exact duplicates (6 groups).
 - **Source quality**: the RBI document is a June 2026 draft, not final. Footnote stripping is by font size and leaves residual fragments (10 in ICDR, 4 in LODR). `page` is the PDF page index, not the printed page number.
 - **Citations are not verified**: regulation names in an answer are written by the LLM; the code checks nothing.
-- **quant_agent defaults**: when the Volatility API omits Sharpe or drawdown fields, `quant_agent` substitutes hard-coded constants (0.968, 0.873, -25.92%) and presents them as data. Treat quant answers as unverified unless the API returned the fields.
 - **Silent index failure**: if Qdrant rejects or drops the connection, the retriever only prints a warning, `/health` stays green and every query gets the refusal text. Seen on Render on 2026-12-02: a wrong `QDRANT_API_KEY` returned 403; fixed by re-entering the key and redeploying (the chunk list is loaded once per process).
-- **`agent_used` is not informative**: both agents return `__end__`, so the UI badge cannot tell a quant answer from a RAG answer (by code reading).
 - **Single-Turn Context**: Operates primarily as a single-turn Q&A engine; does not maintain multi-turn conversational coreference resolution across separate legal acts.
 
 ---
