@@ -45,7 +45,7 @@ The platform acts as an automated regulatory counsel and quant research companio
   - **SEBI LODR (2015)**: Listing Obligations and Disclosure Requirements.
   - **SEBI SAST (2011)**: Substantial Acquisition of Shares and Takeovers.
   - **SEBI ICDR (2018)**: Issue of Capital and Disclosure Requirements (IPOs).
-  - **RBI draft guidance on model risk management** (June 2026 draft, not final).
+  - **RBI draft guidance on model risk management** (June 2026 draft; final Guidance on Regulatory Principles for Model Risk Management issued 3 Dec 2026, not yet ingested).
   - **DPDPA (2023)**: Digital Personal Data Protection Act.
 - **Source passages with every answer**: when the floor passes, the response lists the 5 retrieved chunks (source file, PDF page number, chunk text, fused retrieval score; not a probability). No regulation number is stored as metadata; regulation names inside an answer are written by the LLM and are not machine-checked.
 - **Dynamic Multi-Agent Routing (LangGraph)**: Automatically routes incoming queries to either the compliance RAG pipeline or the quantitative volatility agent.
@@ -438,7 +438,7 @@ curl -X POST http://localhost:8000/query \
 - **Self-judged generation scores**: the same model answers and judges, the judge parser takes the first number in a reply, sampling is unseeded (run-to-run gap about 0.06), and all three scores are below their own targets.
 - **Negative result**: raising chunk overlap from 64 to 200 helped the dev set and hurt held-out 2 (5/6 -> 3/6); reverted.
 - **Duplicate chunks**: 12 of 3868 chunks are exact duplicates (6 groups).
-- **Source quality**: the RBI document is a June 2026 draft, not final. Footnote stripping is by font size and leaves residual fragments (10 in ICDR, 4 in LODR). `page` is the PDF page index, not the printed page number.
+- **Source quality**: the RBI document in the corpus is a June 2026 draft (final RBI MRM guidance was issued on 3 Dec 2026 and is not yet ingested). Footnote stripping is by font size and leaves residual fragments (10 in ICDR, 4 in LODR). `page` is the PDF page index, not the printed page number.
 - **Citations are not verified**: regulation names in an answer are written by the LLM; the code checks nothing.
 - **Silent index failure**: if Qdrant rejects or drops the connection, the retriever only prints a warning, `/health` stays green and every query gets the refusal text. Seen on Render on 2026-12-02: a wrong `QDRANT_API_KEY` returned 403; fixed by re-entering the key and redeploying (the chunk list is loaded once per process).
 - **Single-Turn Context**: Operates primarily as a single-turn Q&A engine; does not maintain multi-turn conversational coreference resolution across separate legal acts.
@@ -450,6 +450,7 @@ curl -X POST http://localhost:8000/query \
 - [ ] **BM25 stemming**: not planned for this release.
 - [ ] **Heading-prefixed chunks** (prepend the regulation heading to each chunk): not planned for this release.
 - [ ] **Judge-parser check**: compare the first-number parse against the raw judge replies (RAG-04 relevancy 0.2): not planned for this release.
+- [ ] **Ingest Final RBI MRM Guidance (3 Dec 2026)**: Replace the June 2026 draft PDF in the Qdrant/BM25 corpus with the final 3 Dec 2026 RBI text and re-run held-out retrieval checks.
 - [ ] **Full Gazette Ingestion**: Expand corpus to encompass full SEBI Master Circulars, PIT (Prohibition of Insider Trading), and AIF regulations.
 - [ ] **Table-Aware Document Extraction**: Integrate Table Transformer / Camelot for structural extraction of financial ratio tables and disclosure matrices.
 - [ ] **Two-Stage Cross-Encoder Reranking**: Deploy a cross-encoder (`bge-reranker-large`) over top-20 hybrid candidates to optimize top-5 precision.
