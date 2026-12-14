@@ -4,7 +4,7 @@
 [![Faithfulness](https://img.shields.io/badge/faithfulness%20%28custom%20LLM%20judge%2C%20n%3D10%29-0.738-orange)](#8-results--evaluation)
 [![Held-out Recall@5](https://img.shields.io/badge/held--out%20Recall%405-10%2F12-blue)](#8-results--evaluation)
 [![Deploy on Render](https://img.shields.io/badge/Deploy%20to-Render-46E3B7)](#12-deployment)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#16-license--disclaimer)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 | Resource | URL |
 |---|---|
@@ -118,7 +118,7 @@ The platform acts as an automated regulatory counsel and quant research companio
 | **Next.js** | `^14.2.21` (frontend/package.json) | Frontend | React 18 chat UI with health polling for Render cold starts |
 | **Tailwind CSS** | `^3.4.16` (frontend/package.json) | Frontend styling | Dark theme |
 | **ragas** | `>=0.1.0` (requirements-dev.txt only) | Not used | The generation eval is a custom LLM-judge script (`scripts/eval_rag.py`), not the ragas library |
-| **pytest** | `>=8.0.0` | Tests | 22 hermetic offline tests (retriever 6, agents 10, API 6; 0 skips) |
+| **pytest** | `>=8.0.0` (requirements-dev.txt) | Tests | 22 hermetic offline tests (retriever 6, agents 10, API 6; 0 skips) |
 
 The table lists requirements.txt lower bounds; installed versions of each evaluation run are in `run.packages` of the eval json files.
 
@@ -147,8 +147,8 @@ The table lists requirements.txt lower bounds; installed versions of each evalua
 
 ## 6. Step-by-Step Pipeline
 
-1. **Ingestion & Extraction (`scripts/ingest_docs.py`)**: Parse each PDF page with PyMuPDF, drop small-font footnotes and page markers; the only metadata kept is file name and PDF page number (no regulation titles or numbers are extracted).
-2. **Word-Safe Semantic Chunking**: Split each page's text into 512-character blocks with 64-character overlap, trimming overlaps to whole-word boundaries to avoid token fragmentation.
+1. **Ingestion & Extraction (`scripts/ingest_docs.py`)**: Parse each PDF with PyMuPDF, strip running gazette headers and small-font amendment footnotes (`< 0.92x` body size), and track document, chapter, and regulation headings (`[Doc | Chapter | Regulation Heading]` prefix) alongside file name and PDF page number.
+2. **Cross-Page Clause- & Heading-Aware Chunking**: Group clauses across page breaks into 720-character target chunks with 110-character overlap, trimming overlaps to whole-word boundaries via `_word_safe_tail()`.
 3. **Dense & Sparse Indexing**: Embed text chunks using `fastembed` (`all-MiniLM-L6-v2`); upload vectors to Qdrant (cloud or local store); the BM25Okapi index is built in memory at API startup from the stored chunk texts.
 4. **Query Classification**: Incoming user query hits the LangGraph Supervisor; routed to `quant_agent` if market keywords are present and no regulator name (SEBI, RBI, LODR, ...) is; otherwise an LLM classifies it, and `rag_agent` is the default if that call fails.
 5. **Hybrid Retrieval**:
@@ -171,7 +171,7 @@ The table lists requirements.txt lower bounds; installed versions of each evalua
 | **Mid-word chunk splitting** | Naive character-level chunking sliced words in half (e.g., "Regulation 38" split into "ulation 38"), corrupting both retrieval indexing and answer readability | Built `_word_safe_tail()` function that enforces **whole-word boundary trimming** at chunk overlaps, so no overlap starts mid-word (unit-tested in `tests/test_retriever.py`) |
 | **Memory budget on the Render free tier (512MB)** | Assumed that PyTorch-based embeddings would not fit; no OOM event or RAM measurement was recorded | Used `fastembed` (ONNX runtime, `all-MiniLM-L6-v2`); no PyTorch in the venv (checked). RAM use on Render was not measured |
 | **Out-of-scope queries still answered** | The first floor (fused score 0.35) passed 11 of 12 off-topic queries | Moved the floor to the top dense cosine of the 5 retrieved chunks, threshold 0.40: refuses far-off queries, not near-domain ones (see Limitations) |
-| **Groq downtime / rate limiting** | An LLM exception would otherwise surface as an error | Two LLM attempts (the second retries `openai/gpt-oss-120b`, the same model by default), then a deterministic extract (first 400 characters of the top chunk plus sources). Not unit-tested; 0 of 10 eval answers used it. Other exceptions still return HTTP 500, and the 55 s timeout returns 504 |
+| **Groq downtime / rate limiting** | An LLM exception would otherwise surface as an error | Primary `openai/gpt-oss-120b` -> fallback `llama-3.3-70b-versatile` -> deterministic extract (first 400 characters of the top chunk plus sources); fallback chain is unit-tested in `tests/test_agents.py`. Other exceptions still return HTTP 500, and the 55 s timeout returns 504 |
 | **Fusion bug** | Candidates found by only one retriever got 0 on the other signal, and the candidate list was cut at 20 | Every candidate is now scored on both signals, no cut. Dev set: Recall@5 8/11 -> 9/11, MRR 0.5909 -> 0.6545 (`eval/history/dev_pre_fusion.json`, `dev_post_fusion.json`; the dev set was tuned on) |
 | **Dense-only search missing exact statutory terms** | Semantic search alone could miss precise statutory citations like "Regulation 38" or "Section 8(1)(j)" | Added **BM25 sparse retrieval** alongside dense Qdrant search, fused with weighted scoring ($0.60 \times \text{Dense} + 0.40 \times \text{BM25}_{\text{norm}}$) to catch both paraphrased concepts and exact statutory numbers |
 
@@ -244,26 +244,36 @@ sebi-rag-bot/
 │   └── package.json
 ├── scripts/
 │   ├── create_sample_docs.py  # Writes SYNTHETIC demo PDFs to data_demo/ (never used for reported numbers)
-│   ├── ingest_docs.py         # PDF text extraction → chunking → embedding → Qdrant upsert
-│   ├── eval_retrieval.py      # Retrieval benchmark (Recall@5, MRR)
-│   └── eval_rag.py            # Custom LLM-judge evaluation (faithfulness, relevancy, context recall)
+│   ├── ingest_docs.py         # PDF text extraction → clause/heading chunking → embedding → Qdrant upsert
+│   ├── eval_retrieval.py      # Dev retrieval benchmark (Recall@5, MRR)
+│   ├── eval_heldout.py        # Held-out retrieval benchmark (HO-1..12)
+│   ├── eval_rag.py            # Custom LLM-judge evaluation (faithfulness, relevancy, context recall)
+│   └── render_readme.py       # Syncs & verifies <!-- EVAL_RESULTS --> block in README.md (--check)
 ├── data/                    # Regulatory source PDFs
 │   ├── sebi_lodr_2015.pdf
 │   ├── sebi_sast_regulations.pdf
 │   ├── sebi_icdr_2018.pdf
 │   ├── rbi_model_risk_guidance_draft_2026.pdf
 │   └── dpdpa_2023.pdf
-├── eval/                    # Saved runs: retrieval_report.json (dev), heldout*_final.json, *_cloud.json, ragas_report.json (LLM judge), history/
+├── eval/                    # Saved runs: retrieval_report.json (dev), heldout1_clause.json, heldout2_clause.json, ragas_report.json, history/
+│   ├── heldout1_clause.json
+│   ├── heldout2_clause.json
 │   ├── ragas_report.json
 │   └── retrieval_report.json
-├── tests/                   # Pytest suite (20 tests)
+├── tests/                   # Hermetic offline pytest suite (22 tests)
+│   ├── conftest.py
 │   ├── test_retriever.py
 │   ├── test_agents.py
 │   └── test_api.py
+├── .github/workflows/ci.yml # GitHub Actions CI (render_readme.py --check + pytest)
 ├── .env.example             # Environment variable template
 ├── Dockerfile               # Python 3.11 container definition
 ├── docker-compose.yml       # Local multi-service orchestration
+├── fresh_clone_test.sh      # Clean-clone verification script
+├── LICENSE                  # MIT License
+├── pytest.ini               # Pytest configuration
 ├── render.yaml              # Render Blueprint deployment manifest
+├── requirements-dev.txt     # Dev/test dependencies (pytest, ragas)
 └── requirements.txt         # Production dependencies
 ```
 
@@ -282,7 +292,7 @@ sebi-rag-bot/
 
 ```bash
 git clone https://github.com/RaajitSingh1306/sebi-rag-bot.git
-cd "sebi-rag-bot"
+cd sebi-rag-bot
 
 # Create virtual environment
 python -m venv venv
@@ -293,8 +303,9 @@ python -m venv venv
 # Linux / macOS:
 source venv/bin/activate
 
-# Install dependencies
+# Install dependencies (add requirements-dev.txt for pytest / eval checks)
 pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 # Configure environment variables
 cp .env.example .env
@@ -427,15 +438,15 @@ curl -X POST http://localhost:8000/query \
 - **Text-Only Extraction**: PyMuPDF extracts plain-text paragraphs; complex financial ratio tables, schedules, and penalty formulas are not extracted via computer vision / table transformer models.
 - **In-Memory BM25 Index**: The BM25 index is loaded into memory on worker startup from Qdrant scroll; it lacks persistent disk serialization.
 - **Relevance floor is shallow**: it gates on the top dense cosine only. In a calibration run (k=5; results not saved to json) 33 on-topic questions scored >= 0.489, 4 far-off queries <= 0.249, and 8 near-domain queries 0.239 to 0.506; at 0.40 it refused 0/33 on-topic, 4/4 far-off and 5/8 near-domain. SEBI chairman salary, RBI repo rate and a Reliance share price still pass; only the prompt instruction (unmeasured) stands between those and an answer.
-- **Retrieval misses**: held-out Recall@5 is 10/12, MRR 0.4319; known misses RC-01, RC-03, HO-5, HO-9. Chunks are built per page, so a clause that continues over a page break is split and may lose its heading.
+- **Retrieval misses**: on the current 4489-chunk clause/heading-aware corpus (`eval/heldout1_clause.json`, `eval/heldout2_clause.json`), held-out Recall@5 is `10/12` with combined mean MRR `0.6208`; remaining misses at k=5 are `RC-02`, `RC-03`, `HO-6`, and `HO-11`.
 - **No BM25 stemming**: inflected forms ("allotted" vs "allotment") do not match in the sparse signal.
 - **Tiny evaluation sets**: 11 dev, 12 held-out and 10 generation questions. One question moves Recall@5 by 8 to 9 points; no confidence intervals.
 - **Self-judged generation scores**: the same model answers and judges, the judge parser takes the first number in a reply, sampling is unseeded (run-to-run gap about 0.06), and all three scores are below their own targets.
 - **Negative result**: raising chunk overlap from 64 to 200 helped the dev set and hurt held-out 2 (5/6 -> 3/6); reverted.
-- **Duplicate chunks**: 12 of 3868 chunks are exact duplicates (6 groups).
+- **Corpus & pre-rechunk generation baseline**: the current Qdrant/BM25 corpus has `4489` clause/heading-aware chunks (`eval/retrieval_report.json`), while the saved `eval/ragas_report.json` LLM-judge run was captured before the rechunk (`3868`-chunk baseline) and requires a live `GROQ_API_KEY` to refresh.
 - **Source quality**: the RBI document in the corpus is a June 2026 draft (final RBI MRM guidance was issued on 3 Dec 2026 and is not yet ingested). Footnote stripping is by font size and leaves residual fragments (10 in ICDR, 4 in LODR). `page` is the PDF page index, not the printed page number.
 - **Citations are not verified**: regulation names in an answer are written by the LLM; the code checks nothing.
-- **Silent index failure**: if Qdrant rejects or drops the connection, the retriever only prints a warning, `/health` stays green and every query gets the refusal text. Seen on Render on 2026-12-02: a wrong `QDRANT_API_KEY` returned 403; fixed by re-entering the key and redeploying (the chunk list is loaded once per process).
+- **Qdrant connection degradation**: `/health` reports `qdrant_ok` and `chunks_loaded` and returns status `degraded` when Qdrant is unreachable or empty (unit-tested in `tests/test_api.py`), though the in-memory chunk/BM25 index is still loaded once per process at startup.
 - **Single-Turn Context**: Operates primarily as a single-turn Q&A engine; does not maintain multi-turn conversational coreference resolution across separate legal acts.
 
 ---
@@ -443,7 +454,7 @@ curl -X POST http://localhost:8000/query \
 ## 15. Roadmap / Future Expansion
 
 - [ ] **BM25 stemming**: not planned for this release.
-- [ ] **Heading-prefixed chunks** (prepend the regulation heading to each chunk): not planned for this release.
+- [x] **Heading-prefixed chunks**: implemented via `[Doc | Chapter | Regulation Heading]` prefix and cross-page clause chunking in `scripts/ingest_docs.py`.
 - [ ] **Judge-parser check**: compare the first-number parse against the raw judge replies (RAG-04 relevancy 0.2): not planned for this release.
 - [ ] **Ingest Final RBI MRM Guidance (3 Dec 2026)**: Replace the June 2026 draft PDF in the Qdrant/BM25 corpus with the final 3 Dec 2026 RBI text and re-run held-out retrieval checks.
 - [ ] **Full Gazette Ingestion**: Expand corpus to encompass full SEBI Master Circulars, PIT (Prohibition of Insider Trading), and AIF regulations.
@@ -457,7 +468,7 @@ curl -X POST http://localhost:8000/query \
 ## 16. License & Disclaimer
 
 ### License
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+This project is licensed under the [MIT License](LICENSE).
 
 ### Disclaimer
 This system is intended strictly for educational research and compliance decision support. It does not constitute formal legal counsel or statutory advice.
