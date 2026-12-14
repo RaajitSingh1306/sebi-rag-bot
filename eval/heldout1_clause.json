@@ -1,0 +1,243 @@
+{
+  "metric": "Recall@5 & MRR on a HELD-OUT set (questions fixed before any held-out run)",
+  "k": 5,
+  "n_cases": 6,
+  "recall_at_k": 0.8333,
+  "mrr": 0.5417,
+  "run": {
+    "timestamp_utc": "2026-12-13T14:59:49+00:00",
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "fastembed": null,
+      "rank-bm25": "0.2.2",
+      "qdrant-client": "1.20.0",
+      "numpy": "2.5.5"
+    },
+    "dense_active": true,
+    "n_chunks": 4489,
+    "corpus_sha256": "8706be4a5d4752d0cb2044efca940f0d563e0927558fa1a203abfcb2a1cd2d2e",
+    "retriever_py_sha256": "d99faf0195d103c61298f237f2c3dd86134825d13b54d4be118b4bdf96244ede",
+    "ingest_py_sha256": "3306fbd2b45253a9560bea828aca1d39145ec3d796ada5dd2d2d88de7b1d448c",
+    "questions_file_sha256": "4a3ab7236ec53cce9bb482356ce7f052df47033551c3c7c6f1a5a8b2db231dbb",
+    "seed": "none (deterministic: no sampling, no training)"
+  },
+  "details": [
+    {
+      "id": "HO-1",
+      "query": "Under the DPDP Act, what makes a purpose lawful for processing personal data?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "any purpose which is not expressly forbidden by law",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.9075,
+          "snippet": "[dpdp act 2023 | chapter ii | section 4: obligationsof data fiduciary] section 4"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8201,
+          "snippet": "[dpdp act 2023 | chapter i | section 1: preliminary] in a manner suitable for co"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7845,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7725,
+          "snippet": "[dpdp act 2023] 2023 and is hereby published for general information:\u2014 the digit"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7569,
+          "snippet": "[dpdp act 2023 | chapter ii | section 6 and section 13; and] for the personal da"
+        }
+      ]
+    },
+    {
+      "id": "HO-2",
+      "query": "How should a regulated entity carry out the development of a model under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "should follow a structured and systematic process",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 2,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7746,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 28] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7485,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 27] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7246,
+          "snippet": "[rbi model risk guidance | chapter \u2013 i - preliminary | para 7] of outputs). (iii"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7167,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 26] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7156,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management ..........."
+        }
+      ]
+    },
+    {
+      "id": "HO-3",
+      "query": "What must a bank's contracts with third-party model providers cover under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "contractual arrangements governing third-party models include provisions",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 2,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7297,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 53] para 53. for"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6585,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 48] para 48. an "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6484,
+          "snippet": "[rbi model risk guidance | chapter \u2013 i - preliminary | para 1] intelligence (ai)"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6335,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 51] para 51. in "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6311,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 47] para 47. pri"
+        }
+      ]
+    },
+    {
+      "id": "HO-4",
+      "query": "Which debenture-holder grievances does the listed-entity committee role in LODR cover?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "resolving grievances of debenture holders related to creation of charge",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7872,
+          "snippet": "[sebi lodr | schedule ii: corporate governance | section 134 of the companies ac"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6506,
+          "snippet": "[sebi lodr | schedule ii: corporate governance | section 134 of the companies ac"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6265,
+          "snippet": "[sebi lodr | chapter iv | regulation 20: stakeholders relationship committee] re"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6109,
+          "snippet": "[sebi lodr | schedule ii: corporate governance] policies during the year and tha"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.5965,
+          "snippet": "[sebi lodr | chapter iv | regulation 20: stakeholders relationship committee] lo"
+        }
+      ]
+    },
+    {
+      "id": "HO-5",
+      "query": "When an acquirer withdraws an open offer, what must it announce and where?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "make an announcement in the same newspapers in which the public announcement of the open offer was published",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 4,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8069,
+          "snippet": "[sebi sast | chapter - iv] of the target company or vote on any matter in relati"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7838,
+          "snippet": "[sebi sast | scheduled commercial bank, the acquirer shall while opening the acc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7787,
+          "snippet": "[sebi sast | chapter - iv] competing offers, any information and co-operation pr"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7586,
+          "snippet": "[sebi sast | scheduled commercial bank, the acquirer shall while opening the acc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7442,
+          "snippet": "[sebi sast | chapter \u2013 iii | regulation 12: manager to the open offer] regulatio"
+        }
+      ]
+    },
+    {
+      "id": "HO-6",
+      "query": "Under the ICDR rules on further allotment, who remits the monies from the special bank account to the issuer?",
+      "expected_source": "sebi_icdr_2018.pdf",
+      "target_phrase": "the stabilising agent shall remit the monies with respect to the specified securities",
+      "n_target_chunks_in_corpus": 3,
+      "hit": false,
+      "rank": null,
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7275,
+          "snippet": "[sebi icdr | schedule xiii, the issuer may offer the specified securities to its"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7235,
+          "snippet": "[sebi icdr | schedule xiii, the issuer may offer the specified securities to its"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6953,
+          "snippet": "[sebi icdr | schedule xiii of these regulations.] | regulation 279: price stabil"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.686,
+          "snippet": "[sebi icdr | schedule xi on a quarterly basis, till [hundred per cent]. of the p"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6859,
+          "snippet": "[sebi icdr | schedule xi on a quarterly basis, till [hundred per cent]. of the p"
+        }
+      ]
+    }
+  ]
+}

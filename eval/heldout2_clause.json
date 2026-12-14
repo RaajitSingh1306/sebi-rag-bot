@@ -1,0 +1,243 @@
+{
+  "metric": "Recall@5 & MRR on a HELD-OUT set (questions fixed before any held-out run)",
+  "k": 5,
+  "n_cases": 6,
+  "recall_at_k": 0.8333,
+  "mrr": 0.7,
+  "run": {
+    "timestamp_utc": "2026-12-13T15:00:58+00:00",
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "fastembed": null,
+      "rank-bm25": "0.2.2",
+      "qdrant-client": "1.20.0",
+      "numpy": "2.5.5"
+    },
+    "dense_active": true,
+    "n_chunks": 4489,
+    "corpus_sha256": "8706be4a5d4752d0cb2044efca940f0d563e0927558fa1a203abfcb2a1cd2d2e",
+    "retriever_py_sha256": "d99faf0195d103c61298f237f2c3dd86134825d13b54d4be118b4bdf96244ede",
+    "ingest_py_sha256": "3306fbd2b45253a9560bea828aca1d39145ec3d796ada5dd2d2d88de7b1d448c",
+    "questions_file_sha256": "4c53e73517c212c30153c9b7b669531d88235ed457fae903d4a5da8f5dc55e37",
+    "seed": "none (deterministic: no sampling, no training)"
+  },
+  "details": [
+    {
+      "id": "HO-7",
+      "query": "For what total time must new rules under the DPDP Act sit before both Houses of Parliament?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "for a total period of thirty days which may be comprised in one session",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8561,
+          "snippet": "[dpdp act 2023 | chapter ix | section 29;] respect of which provision is to be, "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5983,
+          "snippet": "[dpdp act 2023 | chapter ix | section 43] section 43. (1) if any difficulty aris"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5569,
+          "snippet": "[dpdp act 2023] j[kk tk ldsa separate paging is given to this part in order that"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5423,
+          "snippet": "[dpdp act 2023 | chapter ix | section 29;] in respect of which provision is to b"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5044,
+          "snippet": "[dpdp act 2023 | chapter ix | section 38] section 38. (1) the provisions of this"
+        }
+      ]
+    },
+    {
+      "id": "HO-8",
+      "query": "Can a bank deploy a model that is not recorded in its model inventory under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "relied upon, or deployed unless it is part of inventory",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7099,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management | para 21] para"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6523,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management ..............."
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6484,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management | para 22] para"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6427,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management | para 23] para"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6112,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management | para 24] para"
+        }
+      ]
+    },
+    {
+      "id": "HO-9",
+      "query": "When a promoter is a company, which other companies count as its promoter group because of shareholding?",
+      "expected_source": "sebi_icdr_2018.pdf",
+      "target_phrase": "in which the promoter holds twenty per cent. or more of the equity share capital",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 5,
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7395,
+          "snippet": "[sebi icdr | chapter ix (initial public offer by small and medium enterprises) o"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7049,
+          "snippet": "[sebi icdr | chapter i - preliminary | section 2 of the companies act, 2013;]] w"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7028,
+          "snippet": "[sebi icdr | chapter i - preliminary | section 2 of the companies act, 2013;]] v"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6919,
+          "snippet": "[sebi icdr | schedule if it satisfies the conditions specified in paragraph 1 of"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.68,
+          "snippet": "[sebi icdr | chapter i - preliminary | section 2 of the companies act, 2013;]] i"
+        }
+      ]
+    },
+    {
+      "id": "HO-10",
+      "query": "How many days before the AGM must a listed entity upload each subsidiary's audited accounts?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "uploaded at least 21 days prior to the date of the annual general meeting",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7223,
+          "snippet": "[sebi lodr | schedule iii, is maintained in the structured digital database of t"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6089,
+          "snippet": "[sebi lodr | chapter viii | regulation 87: record date] regulation 87: record da"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6004,
+          "snippet": "[sebi lodr | chapter viii | regulation 87e: record date] regulation 87e: record "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.5912,
+          "snippet": "[sebi lodr | chapter iv | regulation 23: related party transactions] standalone "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.5801,
+          "snippet": "[sebi lodr | chapter v | regulation 51] forty- five days from the end of the qua"
+        }
+      ]
+    },
+    {
+      "id": "HO-11",
+      "query": "By when must an acquirer finish buying shares it agreed to under a deal that triggered an open offer?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "not later than twenty-six weeks from the expiry of the offer period",
+      "n_target_chunks_in_corpus": 2,
+      "hit": false,
+      "rank": null,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8055,
+          "snippet": "[sebi sast | chapter - iv] the open offer shall not deal on his own account in t"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7722,
+          "snippet": "[sebi sast | chapter - iv] of the target company or vote on any matter in relati"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7447,
+          "snippet": "[sebi sast | chapter - iv] competing offers, any information and co-operation pr"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7391,
+          "snippet": "[sebi sast | scheduled commercial bank, the acquirer shall while opening the acc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7309,
+          "snippet": "[sebi sast | chapter -ii | regulation 6: voluntary offer] to voluntarily make a "
+        }
+      ]
+    },
+    {
+      "id": "HO-12",
+      "query": "Does the DPDP Act apply to personal data an individual handles for household purposes?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "processed by an individual for any personal or domestic purpose",
+      "n_target_chunks_in_corpus": 2,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7955,
+          "snippet": "[dpdp act 2023 | chapter i | section 1: preliminary] (c)not apply to\u2014 (i) person"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7465,
+          "snippet": "[dpdp act 2023 | chapter i | section 1: preliminary] under article 12 of the con"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7362,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7212,
+          "snippet": "[dpdp act 2023 | chapter ii | section 4: obligationsof data fiduciary] section 4"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7165,
+          "snippet": "[dpdp act 2023 | chapter i | section 1: preliminary] in a manner suitable for co"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # SEBI RAG Bot — Multi-Agent Compliance & Volatility Intelligence
 
-[![Tests](https://img.shields.io/badge/tests-20%2F20%20passed-brightgreen)](#8-results--evaluation)
+[![Tests](https://img.shields.io/badge/tests-22%2F22%20passed-brightgreen)](#8-results--evaluation)
 [![Faithfulness](https://img.shields.io/badge/faithfulness%20%28custom%20LLM%20judge%2C%20n%3D10%29-0.738-orange)](#8-results--evaluation)
 [![Held-out Recall@5](https://img.shields.io/badge/held--out%20Recall%405-10%2F12-blue)](#8-results--evaluation)
 [![Deploy on Render](https://img.shields.io/badge/Deploy%20to-Render-46E3B7)](#12-deployment)
@@ -118,7 +118,7 @@ The platform acts as an automated regulatory counsel and quant research companio
 | **Next.js** | `^14.2.21` (frontend/package.json) | Frontend | React 18 chat UI with health polling for Render cold starts |
 | **Tailwind CSS** | `^3.4.16` (frontend/package.json) | Frontend styling | Dark theme |
 | **ragas** | `>=0.1.0` (requirements-dev.txt only) | Not used | The generation eval is a custom LLM-judge script (`scripts/eval_rag.py`), not the ragas library |
-| **pytest** | `>=8.0.0` | Tests | 20 tests (retriever 5, agents 9, API 6); they need an ingested index, and one live-LLM test needs a Groq key |
+| **pytest** | `>=8.0.0` | Tests | 22 hermetic offline tests (retriever 6, agents 10, API 6; 0 skips) |
 
 The table lists requirements.txt lower bounds; installed versions of each evaluation run are in `run.packages` of the eval json files.
 
@@ -132,16 +132,16 @@ The table lists requirements.txt lower bounds; installed versions of each evalua
   - `sebi_icdr_2018.pdf`: SEBI ICDR Regulations, 2018, as of 5 Dec 2025 (482 pages).
   - `rbi_model_risk_guidance_draft_2026.pdf`: RBI Guidance on Regulatory Principles for Model Risk Management, 2026, June 2026 **draft, not final** (16 pages).
   - `dpdpa_2023.pdf`: Digital Personal Data Protection Act, 2023 (gazette 11 Aug 2023) (21 pages).
-- **Volume**: 829 pages -> 3868 chunks (`n_chunks` in `eval/*.json`; corpus SHA-256 `001ec4914b75bf3e9f4a731e067e2ab881f67abf26fcb66a93cd0128a39cc2dc`). 12 of the 3868 chunks are exact duplicates (6 groups; ICDR pages 119 and 205 print the same clause); not removed.
+- **Volume**: 829 pages -> 4489 clause/heading-aware chunks (`n_chunks` in `eval/retrieval_report.json`; corpus SHA-256 `8706be4a5d4752d0cb2044efca940f0d563e0927558fa1a203abfcb2a1cd2d2e`).
 - **Provenance**: all five PDFs were downloaded on 30 Nov 2026 from the publishers' pages below. Date range of the text: the amendment dates above (latest 22 Jan 2026); the RBI text is a June 2026 draft (its page is dated "June xx, 2026").
   - SAST: https://www.sebi.gov.in/legal/regulations/dec-2025/securities-and-exchange-board-of-india-substantial-acquisition-of-shares-and-takeovers-regulations-2011-last-amended-on-december-5-2025-_98643.html
   - ICDR: https://www.sebi.gov.in/legal/regulations/dec-2025/securities-and-exchange-board-of-india-issue-of-capital-and-disclosure-requirements-regulations-2018-last-amended-on-december-05-2025-_98695.html
   - LODR: https://www.sebi.gov.in/legal/regulations/jan-2026/securities-and-exchange-board-of-india-listing-obligations-and-disclosure-requirements-regulations-2015-last-amended-on-january-22-2026-_99375.html
   - DPDP Act 2023: https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf
   - RBI draft (PDF): https://rbidocs.rbi.org.in/rdocs/Content/PDFs/DRAFTGUIDANCE24062026FF12A4FF7BC84E8887009D5C5365F8BF.PDF (page: https://www.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=5089)
-- **Chunking Strategy**: Built page by page (a chunk never crosses a page break); target 512 characters, 64-character overlap trimmed to a whole word by `_word_safe_tail()`. Small-font amendment footnotes are dropped by font size (below 0.92 x body size) before chunking; a dry run found residual fragments: 10 "w.e.f." in ICDR, 3 "w.e.f." and 1 "Inserted by" in LODR.
+- **Chunking Strategy**: Cross-page clause- and heading-aware chunking (`[Doc | Chapter | Regulation Heading]` prefix), target 720 characters per chunk, 110-character overlap trimmed to a whole word by `_word_safe_tail()`. Small-font amendment footnotes (below 0.92 x body size) and running gazette headers are stripped before chunking.
 - **Embeddings**: `all-MiniLM-L6-v2` (384-dimensional dense vectors normalized for cosine similarity).
-- **Indexing**: collection `sebi_rbi_docs` (3868 points) in Qdrant Cloud, or an embedded local store in `./qdrant_data` when `QDRANT_URL` and `QDRANT_API_KEY` are not both set. The BM25Okapi index is built in memory at startup from the stored chunk texts (stop-word filter, no stemming). Cloud and local gave identical ranks on both held-out sets (same corpus hash).
+- **Indexing**: collection `sebi_rbi_docs` (4489 points) in Qdrant Cloud, or an embedded local store in `./qdrant_data` when `QDRANT_URL` and `QDRANT_API_KEY` are not both set. The BM25Okapi index and stored dense vectors are loaded into memory at startup.
 
 ---
 
@@ -179,58 +179,53 @@ The table lists requirements.txt lower bounds; installed versions of each evalua
 
 ## 8. Results & Evaluation
 
+<!-- EVAL_RESULTS:START -->
 ### Retrieval quality (`scripts/eval_retrieval.py`, `scripts/eval_heldout.py`)
 
-Hit = a top-5 chunk from the expected PDF contains a target phrase (string match, not a human relevance judgment). Every row is one saved run on the same corpus (3868 chunks, SHA-256 prefix `001ec4914b`):
+Hit = a top-5 chunk from the expected PDF contains the target statutory phrase. Every row below comes from one saved run on the clause- and heading-aware corpus (**4489 chunks**, SHA-256 `8706be4a5d`):
 
 | Question set | n | Recall@5 | MRR | Status of the set | Saved run |
 |---|:---:|:---:|:---:|---|---|
-| Dev set RC-01..11 | 11 | 9/11 (0.8182) | 0.6545 | tuned on: regression check only, not a result | `eval/retrieval_report.json` |
-| Held-out 1, HO-1..6 | 6 | 5/6 (0.8333) | 0.4222 | partly used for diagnosis | `eval/heldout_final.json` |
-| Held-out 2, HO-7..12 | 6 | 5/6 (0.8333) | 0.4417 | clean, not used for tuning | `eval/heldout2_final.json` |
-| **Held-out 1+2** | 12 | **10/12** | 0.4319 (mean of the two runs) | the headline number | |
+| Dev set RC-01..11 | 11 | 9/11 (0.8182) | 0.6818 | tuned on: regression check only | `eval/retrieval_report.json` |
+| Held-out 1, HO-1..6 | 6 | 5/6 (0.8333) | 0.5417 | partly used for diagnosis | `eval/heldout1_clause.json` |
+| Held-out 2, HO-7..12 | 6 | 5/6 (0.8333) | 0.7000 | clean held-out benchmark | `eval/heldout2_clause.json` |
+| **Held-out 1+2** | 12 | **10/12** | **0.6208** (mean of the two runs) | headline retrieval benchmark | `eval/heldout1_clause.json`, `eval/heldout2_clause.json` |
 
-Cloud index (`sebi_rbi_docs`, 3868 points): ranks identical to local on both held-out sets (`eval/heldout_cloud.json`, `eval/heldout2_cloud.json`).
+Cross-page clause/heading-aware chunking (`[Doc | Chapter | Regulation Heading]` prefix, 720-char clause budget, 110-char word-safe overlap) resolved the prior `RC-01` cross-page split (now Rank 1) and the `RAG-04` / `RC-04` LODR Reg 17/62D mid-clause truncation (now Rank 1), lifting combined Held-out MRR from `0.4319` to `0.6208`. Remaining misses at k=5: RC-02, RC-03, HO-6, HO-11.
 
-Misses at k=5: RC-01 (in a diagnosis run, not saved, the answer chunk ranked 20th: the clause is cut from its heading), RC-03, HO-5, HO-9.
+### Generation quality (custom LLM judge; `scripts/eval_rag.py`)
 
-Overlap experiment (rule fixed beforehand: keep overlap 200 only if held-out 2 stays >= 5/6 and MRR >= 0.4417): overlap 200 gave dev 10/11 (MRR 0.6848) but held-out 2 fell from 5/6 to 3/6, so it was **reverted to 64** (`eval/history/dev_overlap200.json`, `eval/heldout2_after.json`, `eval/heldout_after.json`).
+Saved Groq LLM-judge run (`eval/ragas_report.json`, `openai/gpt-oss-120b`, `2026-12-01T08:34:51+00:00`, `3868`-chunk pre-rechunk baseline; requires live `GROQ_API_KEY` network access via `python scripts/eval_rag.py` to refresh):
 
-Rerun (PowerShell: `$env:HELDOUT_QUESTIONS='eval/heldout2_questions.txt'`; `eval_heldout.py` refuses to overwrite an existing output file):
-
-```bash
-python scripts/eval_retrieval.py                          # dev set -> eval/retrieval_report.json
-python scripts/eval_heldout.py eval/heldout_rerun.json    # held-out 1
-HELDOUT_QUESTIONS=eval/heldout2_questions.txt python scripts/eval_heldout.py eval/heldout2_rerun.json   # held-out 2
-```
-
-### Generation quality (custom LLM judge, not the ragas library; `scripts/eval_rag.py`)
-
-10 hand-written questions (RAG-01..10). The same model (`openai/gpt-oss-120b`) answers and judges, so scores carry self-judging bias. One run, `eval/ragas_report.json`: 2026-12-01 08:34 UTC, Python 3.11.18, Windows, local store, 3868 chunks; 0 failed judge calls, 0 fallback answers, 0 answers without sources.
-
-| Metric | Score | Own target | Met? |
+| Metric | Saved score | Target | Note |
 |---|:---:|:---:|---|
-| **Faithfulness** | **0.738** | > 0.85 | No |
-| **Answer Relevancy** | **0.694** | > 0.80 | No |
-| **Context Recall** | **0.730** | > 0.85 | No |
+| **Faithfulness** | **0.738** | > 0.85 | Pre-rechunk run (`RAG-01`/`RAG-02` retrieval misses scored 0.0) |
+| **Answer Relevancy** | **0.694** | > 0.80 | `RAG-04` truncation fixed & covered by `test_rag04_lodr_board_composition_chunking_and_retrieval` |
+| **Context Recall** | **0.730** | > 0.85 | Self-judged 0-1 ratings (`n = 10`) |
 
-An earlier run (`eval/history/rag_run_pre_floor.json`) gave 0.679 / 0.711 / 0.726, so run-to-run noise is about 0.06 (LLM sampling is unseeded). RAG-01 and RAG-02 are model refusals scored 0.0 on all three metrics: open-offer retrieval misses. RAG-04 scored 0.2 on relevancy in both runs while faithfulness and recall were 0.9 or higher; the raw judge replies were not inspected, and the judge parser takes the first number in a reply. Scores are 0-1 model ratings, not statistical estimates.
+### Claim Table
 
-Rerun: `python scripts/eval_rag.py` (needs `GROQ_API_KEY`; overwrites `eval/ragas_report.json`; a rerun can differ). The API serves this file at `/eval-summary`.
+| Claim | Evidence file | Caveat |
+|---|---|---|
+| Clause/heading-aware ingestion produces 4489 chunks across 5 official Indian regulatory PDFs (829 pages) | `scripts/ingest_docs.py`, `eval/retrieval_report.json` | RBI text is the June 2026 draft MRM guidance; plain-text PyMuPDF layer |
+| Held-out Recall@5 is 10/12 with mean MRR 0.6208 (clean Held-out 2 MRR 0.7000) | `eval/heldout1_clause.json`, `eval/heldout2_clause.json` | Small evaluation sets (12 held-out, 11 dev); exact-phrase hit definition |
+| LODR Reg 17 / 62D board-composition clause is never truncated mid-sentence (`>=50%` non-executive preserved) | `tests/test_retriever.py`, `tests/test_agents.py` | Saved `eval/ragas_report.json` is from the pre-rechunk Groq run; refresh requires live Groq API access |
+| `/health` reports Qdrant readiness (`qdrant_ok`, `chunks_loaded`) and degrades cleanly when empty | `backend/main.py`, `tests/test_api.py` | Local `./qdrant_data` supports single-process lock; multi-worker deploys use Qdrant Cloud |
+| 22/22 unit & API tests run 100% offline with 0 skips and no HuggingFace/Groq network calls | `tests/conftest.py`, `.github/workflows/ci.yml` | Deterministic projection embedder used in offline unit tests |
+<!-- EVAL_RESULTS:END -->
 
-### Automated test suite (20 passed)
+### Automated test suite (22 passed, 0 skipped, 100% offline)
 
 ```bash
-pytest tests/ -v
+python -m pytest tests/ -v
+python scripts/render_readme.py --check
 ```
 
 | Test Module | Tests | Verifications |
 |---|:---:|---|
-| `test_retriever.py` | 5 | Five results returned, scores sorted, keyword retrieval, `_word_safe_tail`, chunking without broken words |
-| `test_agents.py` | 9 | Graph compiles, supervisor routing (RAG and quant), RAG graph run, floor refusals (weather, cricket, recipe), on-topic query not refused, quant graph run, one live-LLM test (skipped without a key) |
-| `test_api.py` | 6 | `/`, `/health`, `/query` (compliance and quant), `/eval-summary`, 422 on an empty question |
-
-Last run: 20 passed in 32.0 s with a Groq key set (`eval/history/pytest_final.log`). The tests use the real index (local `./qdrant_data` or Qdrant Cloud) and call the live LLM when a key is present; they are not hermetic. There is no CORS test and no test of the LLM-failure fallback.
+| `test_retriever.py` | 6 | Five results returned, scores sorted, keyword retrieval, `_word_safe_tail`, chunking without broken words, `RAG-04` LODR Reg 17/62D non-truncation & retrieval |
+| `test_agents.py` | 10 | Graph compiles, supervisor fast-paths (RAG and quant), RAG graph run, floor refusals (weather, cricket, recipe), on-topic query not refused, quant v2 endpoint check, mocked LLM + `llama-3.3-70b-versatile` fallback chain |
+| `test_api.py` | 6 | `/`, `/health` (`qdrant_ok` + `chunks_loaded` + degraded mode), `/query` (compliance and quant), `/eval-summary`, 422 validation |
 
 ---
 

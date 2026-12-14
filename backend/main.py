@@ -72,7 +72,26 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "version": "1.0.0"}
+    from backend.agents import get_retriever
+    try:
+        retriever = get_retriever()
+        qdrant_ok = bool(getattr(retriever, "qdrant_ok", False))
+        chunks_loaded = len(getattr(retriever, "chunks", []) or [])
+    except Exception as exc:
+        return {
+            "status": "degraded",
+            "version": "1.0.0",
+            "qdrant_ok": False,
+            "chunks_loaded": 0,
+            "error": str(exc),
+        }
+    status = "ok" if (qdrant_ok and chunks_loaded > 0) else "degraded"
+    return {
+        "status": status,
+        "version": "1.0.0",
+        "qdrant_ok": qdrant_ok,
+        "chunks_loaded": chunks_loaded,
+    }
 
 @app.post("/query", response_model=QueryResponse)
 async def query(req: QueryRequest):

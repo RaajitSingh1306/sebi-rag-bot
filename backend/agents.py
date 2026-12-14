@@ -71,14 +71,23 @@ def supervisor(state: AgentState) -> Dict[str, Any]:
 
     user_query = messages[-1].content.strip()
 
-    # Rule-based fast path for quantitative/market keywords
+    # Rule-based fast paths to avoid an extra LLM round-trip on clear queries
     quant_keywords = [
         "volatility", "regime", "garch", "hmm", "nifty", "sharpe",
         "market summary", "market data", "backtest", "drawdown", "oof auc"
     ]
+    compliance_keywords = [
+        "regulation", "circular", "sebi", "rbi", "dpdpa", "dpdp", "lodr", "sast", "icdr",
+        "schedule iii", "open offer", "data fiduciary", "data principal", "escrow",
+        "anchor investor", "public shareholding", "board of directors", "independent director"
+    ]
     query_lower = user_query.lower()
-    if any(k in query_lower for k in quant_keywords) and not any(r in query_lower for r in ["regulation", "circular", "sebi", "rbi", "dpdpa", "lodr", "sast", "icdr"]):
+    has_quant = any(k in query_lower for k in quant_keywords)
+    has_comp = any(r in query_lower for r in compliance_keywords)
+    if has_quant and not has_comp:
         return {"next_agent": "quant_agent"}
+    if has_comp and not has_quant:
+        return {"next_agent": "rag_agent"}
 
     # Attempt LLM-based classification if available
     llm = get_llm()
@@ -168,7 +177,7 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
         except Exception as e:
             print(f"RAG agent Groq LLM call failed: {e}")
             try:
-                fallback_llm = get_llm(model="openai/gpt-oss-120b")
+                fallback_llm = get_llm(model="llama-3.3-70b-versatile")
                 if fallback_llm:
                     ai_msg = fallback_llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
                     answer = ai_msg.content.strip()

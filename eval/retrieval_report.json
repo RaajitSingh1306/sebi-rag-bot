@@ -2,23 +2,23 @@
   "metric": "Recall@5 & MRR",
   "num_test_cases": 11,
   "recall_at_k": 0.8182,
-  "mrr": 0.6545,
+  "mrr": 0.6818,
   "k": 5,
   "run": {
-    "timestamp_utc": "2026-12-01T08:30:35+00:00",
-    "python": "3.11.18",
-    "platform": "Windows-10-10.0.26300-SP0",
+    "timestamp_utc": "2026-12-13T14:58:40+00:00",
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
     "packages": {
-      "fastembed": "0.9.1",
+      "fastembed": null,
       "rank-bm25": "0.2.2",
       "qdrant-client": "1.20.0",
-      "numpy": "2.4.6"
+      "numpy": "2.5.5"
     },
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
     "dense_active": true,
     "fusion": "0.60*dense + 0.40*bm25/max_bm25",
-    "n_chunks": 3868,
-    "corpus_sha256": "001ec4914b75bf3e9f4a731e067e2ab881f67abf26fcb66a93cd0128a39cc2dc",
+    "n_chunks": 4489,
+    "corpus_sha256": "8706be4a5d4752d0cb2044efca940f0d563e0927558fa1a203abfcb2a1cd2d2e",
     "corpus_note": "REAL official texts: SEBI LODR (amended to Jan 22 2026), SEBI SAST (Dec 5 2025), SEBI ICDR (Dec 5 2025), DPDP Act 2023, RBI draft model-risk guidance (June 2026 draft, not final). Amendment footnotes stripped by font size; a dry run found residual footnote fragments: 10 (w.e.f.) in ICDR, 3 (w.e.f.) and 1 (Inserted by) in LODR.",
     "seed": "none (deterministic: no sampling, no training)"
   },
@@ -26,48 +26,48 @@
     {
       "id": "RC-01",
       "query": "What acquisition makes an open offer mandatory under the SAST regulations?",
-      "hit": false,
-      "rank": null,
+      "hit": true,
+      "rank": 1,
       "expected_source": "sebi_sast_regulations.pdf",
       "top_retrieved": [
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.8016534955301298,
-          "snippet": "for the acquisition attracting the obligation to make an open offer under these regulations or for t"
+          "score": 0.7732462644577027,
+          "snippet": "[SEBI SAST | CHAPTER -II | Regulation 4: Acquisition of control] Regulation 4: Acquisition of contro"
         },
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.7685401610097435,
-          "snippet": "level at which the obligation to make an open offer would be attracted under sub- regulation (2) of "
+          "score": 0.7382895773020383,
+          "snippet": "[SEBI SAST | CHAPTER -II | regulation 3 and the provisions of these regulations shall apply accordin"
         },
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.7648900218432075,
-          "snippet": "acting in concert shall pay the difference between the highest acquisition price and the offer price"
+          "score": 0.7306263444775174,
+          "snippet": "[SEBI SAST | CHAPTER -II | regulation 8 of these regulations and the indicative price for delisting:"
         }
       ]
     },
     {
       "id": "RC-02",
       "query": "How large must an open offer be, as a share of the target company?",
-      "hit": true,
-      "rank": 5,
+      "hit": false,
+      "rank": null,
       "expected_source": "sebi_sast_regulations.pdf",
       "top_retrieved": [
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.8072782130998251,
-          "snippet": "(2) Where an open offer is made conditional upon minimum level of acceptances, the acquirer and pers"
+          "score": 0.7497382402420044,
+          "snippet": "[SEBI SAST | CHAPTER \u2013 III | Regulation 15: Contents] that attracted the obligation to make an open "
         },
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.7805030907393363,
-          "snippet": "20 of these regulations upon any other person making an open offer for acquiring shares of the targe"
+          "score": 0.7460694171369265,
+          "snippet": "[SEBI SAST | CHAPTER - IV] of the open offer was published, and simultaneously, a copy of the same s"
         },
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.778242453190716,
-          "snippet": "level at which the obligation to make an open offer would be attracted under sub- regulation (2) of "
+          "score": 0.7437243194082237,
+          "snippet": "[SEBI SAST | scheduled commercial banks (excluding Regional Rural Banks) and] offer by the target co"
         }
       ]
     },
@@ -80,18 +80,18 @@
       "top_retrieved": [
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.8248354637794505,
-          "snippet": "be in favour of the manager to the open offer and shall be kept valid throughout the offer period an"
+          "score": 0.8048710277647751,
+          "snippet": "[SEBI SAST | scheduled commercial bank, the acquirer shall while opening the account, empower] of pa"
         },
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.7901890649213099,
-          "snippet": "for a revised letter of offer and shall deal with the revised letter of offer in accordance with sub"
+          "score": 0.7837778643568607,
+          "snippet": "[SEBI SAST | scheduled commercial bank, the acquirer shall while opening the account, empower | regu"
         },
         {
           "source": "sebi_sast_regulations.pdf",
-          "score": 0.7866377101600985,
-          "snippet": "of cash to the special escrow account, on the expiry of thirty days from the completion of payment o"
+          "score": 0.77205581959434,
+          "snippet": "[SEBI SAST | CHAPTER - IV] in the escrow account referred to in regulation 17, [the entire] consider"
         }
       ]
     },
@@ -104,18 +104,18 @@
       "top_retrieved": [
         {
           "source": "sebi_lodr_2015.pdf",
-          "score": 0.8612727141815057,
-          "snippet": "board of directors shall comprise of non-executive directors; (b)where the chairperson of the board "
+          "score": 0.7854938908040136,
+          "snippet": "[SEBI LODR | CHAPTER IV | Regulation 17: Boardof Directors] of the [***] top 1000 listed entities sh"
         },
         {
           "source": "sebi_lodr_2015.pdf",
-          "score": 0.8136529167017381,
-          "snippet": "least one independent woman director [***]; [***] (b)where the chairperson of the board of directors"
+          "score": 0.7758963142518789,
+          "snippet": "[SEBI LODR | Schedule XI, for obtaining the No-objection letter, before filing of such scheme with t"
         },
         {
           "source": "sebi_lodr_2015.pdf",
-          "score": 0.7117686064998945,
-          "snippet": "; (b)all directors of the committee shall be non-executive directors; and (c)at least [two-thirds] o"
+          "score": 0.7157010062426655,
+          "snippet": "[SEBI LODR | CHAPTER IV | Regulation 17: Boardof Directors] non-executive chairperson, at least half"
         }
       ]
     },
@@ -123,23 +123,23 @@
       "id": "RC-05",
       "query": "Within how many hours must a listed entity disclose a Schedule III Part A event?",
       "hit": true,
-      "rank": 2,
+      "rank": 1,
       "expected_source": "sebi_lodr_2015.pdf",
       "top_retrieved": [
         {
           "source": "sebi_lodr_2015.pdf",
-          "score": 0.830181094183826,
-          "snippet": "in Part E of Schedule III, as soon as reasonably possible but not later than twenty four hours from "
+          "score": 0.7718579932747761,
+          "snippet": "[SEBI LODR | Schedule III, based on application of the guidelines for materiality, as specified in] "
         },
         {
           "source": "sebi_lodr_2015.pdf",
-          "score": 0.7950285368083782,
-          "snippet": "minutes or three hours, as applicable, from closure of such meeting for the day on which it has been"
+          "score": 0.7644461725056627,
+          "snippet": "[SEBI LODR | Schedule III, based on application of the guidelines for materiality, as specified in] "
         },
         {
           "source": "sebi_lodr_2015.pdf",
-          "score": 0.7443788105223348,
-          "snippet": "shall be made to the stock exchange(s) within seventy-two hours of receipt of the notice by the list"
+          "score": 0.7632541459916975,
+          "snippet": "[SEBI LODR | Schedule III, based on application of the guidelines for materiality, as specified in] "
         }
       ]
     },
@@ -147,23 +147,23 @@
       "id": "RC-06",
       "query": "What net tangible assets must an issuer have to be eligible for an IPO?",
       "hit": true,
-      "rank": 1,
+      "rank": 2,
       "expected_source": "sebi_icdr_2018.pdf",
       "top_retrieved": [
         {
           "source": "sebi_icdr_2018.pdf",
-          "score": 0.6622794687747955,
-          "snippet": "only if: a) it has net tangible assets of at least three crore rupees, calculated on a restated and "
+          "score": 0.7419221052380083,
+          "snippet": "[SEBI ICDR | CHAPTER II - INITIAL PUBLIC OFFER ON MAIN BOARD | Regulation 6: Eligibility requirement"
         },
         {
           "source": "sebi_icdr_2018.pdf",
-          "score": 0.626009060524144,
-          "snippet": "stock exchange having nationwide trading terminals, other than SME exchange; (ff)\u201cnet offer\u201d means a"
+          "score": 0.7407491067809074,
+          "snippet": "[SEBI ICDR | CHAPTER II - INITIAL PUBLIC OFFER ON MAIN BOARD | Regulation 6: Eligibility requirement"
         },
         {
           "source": "sebi_icdr_2018.pdf",
-          "score": 0.6211166610925286,
-          "snippet": "of such rights are made in the draft offer document and offer document.] [(c)] fully paid-up outstan"
+          "score": 0.696270056701318,
+          "snippet": "[SEBI ICDR | CHAPTER I - PRELIMINARY | section 2 of the Companies Act, 2013;]] board\u201d means a recogn"
         }
       ]
     },
@@ -171,23 +171,23 @@
       "id": "RC-07",
       "query": "How long are shares allotted to anchor investors locked in?",
       "hit": true,
-      "rank": 1,
+      "rank": 2,
       "expected_source": "sebi_icdr_2018.pdf",
       "top_retrieved": [
         {
           "source": "sebi_icdr_2018.pdf",
-          "score": 0.8046904937661856,
-          "snippet": "shall not be refunded to the anchor investors and the anchor investor shall be allotted the securiti"
+          "score": 0.6958808064460755,
+          "snippet": "[SEBI ICDR | scheduled commercial bank or public financial institution or systemically important non"
         },
         {
           "source": "sebi_icdr_2018.pdf",
-          "score": 0.7935520953833585,
-          "snippet": "of 90 days on fifty per cent of the shares allotted to the anchor investors from the date of allotme"
+          "score": 0.6516877963527272,
+          "snippet": "[SEBI ICDR | SCHEDULE XIII - BOOK BUILDING PROCESS] by the lead manager(s) for dissemination on the "
         },
         {
           "source": "sebi_icdr_2018.pdf",
-          "score": 0.7271593332290649,
-          "snippet": "of the loan. (3) The specified securities that are locked-in may be transferable in accordance with "
+          "score": 0.6483731443750214,
+          "snippet": "[SEBI ICDR | SCHEDULE XIII - BOOK BUILDING PROCESS] anchor investor shall be allotted the securities"
         }
       ]
     },
@@ -200,18 +200,18 @@
       "top_retrieved": [
         {
           "source": "dpdpa_2023.pdf",
-          "score": 0.8645142990197621,
-          "snippet": "data breach. (6) In the event of a personal data breach, the Data Fiduciary shall give the Board and"
+          "score": 0.8080242712957709,
+          "snippet": "[DPDP Act 2023 | Schedule to the Constitution and providing the contact details of a Data Protection"
         },
         {
           "source": "dpdpa_2023.pdf",
-          "score": 0.8079634158041561,
-          "snippet": "of a personal data breach, and to inquire into such personal data breach and impose penalty as provi"
+          "score": 0.743692669126704,
+          "snippet": "[DPDP Act 2023 | CHAPTER VI | section 8, to direct any urgent remedial or mitigation measures in the"
         },
         {
           "source": "dpdpa_2023.pdf",
-          "score": 0.778113572527761,
-          "snippet": "accuracy and consistency. (4) A Data Fiduciary shall implement appropriate technical and organisatio"
+          "score": 0.7163281278010973,
+          "snippet": "[DPDP Act 2023 | CHAPTER III | section 7 (hereinafter referred to as the said Data Fiduciary), for p"
         }
       ]
     },
@@ -224,18 +224,18 @@
       "top_retrieved": [
         {
           "source": "dpdpa_2023.pdf",
-          "score": 0.8106421577636086,
-          "snippet": "accuracy and consistency. (4) A Data Fiduciary shall implement appropriate technical and organisatio"
+          "score": 0.7580003536176279,
+          "snippet": "[DPDP Act 2023 | Schedule to the Constitution and providing the contact details of a Data Protection"
         },
         {
           "source": "dpdpa_2023.pdf",
-          "score": 0.7336780484249075,
-          "snippet": "SEC. 1] THE GAZETTE OF INDIA EXTRAORDINARY 21 THE SCHEDULE [See section 33 (1)] Sl. No. Breach of pr"
+          "score": 0.7291549517011499,
+          "snippet": "[DPDP Act 2023 | CHAPTER IX | Section 1] Section 1.\nBreach in observing the obligation of Data Fiduc"
         },
         {
           "source": "dpdpa_2023.pdf",
-          "score": 0.5787486068978247,
-          "snippet": "data breach. (6) In the event of a personal data breach, the Data Fiduciary shall give the Board and"
+          "score": 0.6037293592900184,
+          "snippet": "[DPDP Act 2023 | Schedule to the Constitution and providing the contact details of a Data Protection"
         }
       ]
     },
@@ -248,18 +248,18 @@
       "top_retrieved": [
         {
           "source": "rbi_model_risk_guidance_draft_2026.pdf",
-          "score": 0.7085634699921322,
-          "snippet": "Guidance on Regulatory Principles for Model Risk Management, 2026 CHAPTER \u2013 V - Specific Models A. T"
+          "score": 0.7524794496818384,
+          "snippet": "[RBI Model Risk Guidance | CHAPTER \u2013 IV - Model Lifecycle Management | Para 29] Para 29. An RE shoul"
         },
         {
           "source": "rbi_model_risk_guidance_draft_2026.pdf",
-          "score": 0.5808107274287706,
-          "snippet": "48. An RE should ensure that contractual arrangements governing third-party models include provision"
+          "score": 0.7249352056042934,
+          "snippet": "[RBI Model Risk Guidance | CHAPTER \u2013 V - Specific Models | Para 45] Para 45. An RE acquiring, using "
         },
         {
           "source": "rbi_model_risk_guidance_draft_2026.pdf",
-          "score": 0.5698472183467813,
-          "snippet": "11 E. Change Management ............................................................................"
+          "score": 0.6883318543434143,
+          "snippet": "[RBI Model Risk Guidance | CHAPTER \u2013 V - Specific Models ..........................................."
         }
       ]
     },
@@ -272,18 +272,18 @@
       "top_retrieved": [
         {
           "source": "rbi_model_risk_guidance_draft_2026.pdf",
-          "score": 0.7233356166182316,
-          "snippet": "as appropriate. A. Risk based Model Tiering 17. An RE should establish and implement a risk-based mo"
+          "score": 0.8217165272973155,
+          "snippet": "[RBI Model Risk Guidance | CHAPTER \u2013 III - Model Risk Management | Para 17] Para 17. An RE should es"
         },
         {
           "source": "rbi_model_risk_guidance_draft_2026.pdf",
-          "score": 0.6733254826127112,
-          "snippet": "frequency, and methods and techniques; (ii) approval structure, i.e., models with \u2018high\u2019 or equivale"
+          "score": 0.7948944154396471,
+          "snippet": "[RBI Model Risk Guidance | CHAPTER \u2013 III - Model Risk Management | Para 24] Para 24. An RE should de"
         },
         {
           "source": "rbi_model_risk_guidance_draft_2026.pdf",
-          "score": 0.6575975657714026,
-          "snippet": "governance and risk management including model risk tiering, lifecycle management including validati"
+          "score": 0.7723424872931907,
+          "snippet": "[RBI Model Risk Guidance | CHAPTER \u2013 V - Specific Models | Para 45] Para 45. An RE acquiring, using "
         }
       ]
     }
