@@ -1,16 +1,11 @@
 # SEBI RAG Bot — Multi-Agent Compliance & Volatility Intelligence
 
 [![Tests](https://img.shields.io/badge/tests-22%2F22%20passed-brightgreen)](#8-results--evaluation)
-[![Faithfulness](https://img.shields.io/badge/faithfulness%20%28custom%20LLM%20judge%2C%20n%3D10%29-0.738-orange)](#8-results--evaluation)
+[![Faithfulness (stale 3,868-chunk index)](https://img.shields.io/badge/faithfulness%20%28n%3D10%2C%203868%20chunks%29-0.738-orange)](#8-results--evaluation)
 [![Held-out Recall@5](https://img.shields.io/badge/held--out%20Recall%405-10%2F12-blue)](#8-results--evaluation)
-[![Deploy on Render](https://img.shields.io/badge/Deploy%20to-Render-46E3B7)](#12-deployment)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-| Resource | URL |
-|---|---|
-| **Live Web Application** | [https://sebi-rag-bot.vercel.app](https://sebi-rag-bot.vercel.app) |
-| **Interactive API Docs** | [https://sebi-rag-bot.onrender.com/docs](https://sebi-rag-bot.onrender.com/docs) |
-| **Health Check Endpoint** | [https://sebi-rag-bot.onrender.com/health](https://sebi-rag-bot.onrender.com/health) |
+> **Status note:** Hosted live demo links have been removed pending Qdrant Cloud re-ingestion (`ingest_docs.py`) and re-evaluation on the current 4,489-chunk index. The reported `0.738` faithfulness figure was measured on the earlier 3,868-chunk index and is stale.
 
 A portfolio project: a **multi-agent compliance and quantitative market intelligence app** that returns answers together with the retrieved source passages (file and page) for queries on Indian securities, corporate governance, banking risk, and data privacy regulations. Built with **LangGraph**, **Qdrant (cloud or local store)**, **BM25Okapi**, **PyMuPDF**, and **Groq (`openai/gpt-oss-120b`)**, the system pairs dense semantic search with sparse keyword matching, applies a relevance floor that refuses far-off queries (see Limitations), and dynamically queries the [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform) for live market risk intelligence.
 
