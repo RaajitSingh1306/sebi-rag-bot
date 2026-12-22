@@ -48,21 +48,25 @@ def get_graph():
     return _graph
 
 class QueryRequest(BaseModel):
+    """Incoming payload for POST /query."""
     question: str = Field(..., min_length=2, example="What are SEBI's minimum public shareholding requirements?")
 
 class SourceItem(BaseModel):
+    """Metadata and excerpt for a single retrieved regulatory passage."""
     source: str
     page: Optional[int] = 1
     text: Optional[str] = ""
     score: Optional[float] = 0.0
 
 class QueryResponse(BaseModel):
+    """Response payload returned by POST /query."""
     answer: str
     sources: List[Dict[str, Any]] = []
     agent_used: str
 
 @app.get("/")
 def root():
+    """Return service metadata and available endpoints."""
     return {
         "service": "SEBI RAG Bot",
         "status": "online",
@@ -72,6 +76,7 @@ def root():
 
 @app.get("/health")
 def health():
+    """Report liveness along with Qdrant connectivity and loaded chunk count."""
     from backend.agents import get_retriever
     try:
         retriever = get_retriever()
@@ -95,6 +100,7 @@ def health():
 
 @app.post("/query", response_model=QueryResponse)
 async def query(req: QueryRequest):
+    """Execute the multi-agent RAG/quant workflow for a user question."""
     try:
         inputs = {
             "messages": [HumanMessage(content=req.question.strip())],
@@ -123,11 +129,12 @@ async def query(req: QueryRequest):
         )
     except asyncio.TimeoutError:
         raise HTTPException(status_code=504, detail="Query timed out after 55 seconds.")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Query execution error: {str(e)}")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Query execution error: {str(exc)}")
 
 @app.get("/eval-summary")
 def eval_summary():
+    """Return the saved LLM-judge evaluation summary from eval/ragas_report.json."""
     report_path = Path("eval/ragas_report.json")
     if not report_path.exists():
         # Fallback check relative to project root
@@ -143,8 +150,8 @@ def eval_summary():
     try:
         data = json.loads(report_path.read_text(encoding="utf-8"))
         return data
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error reading eval report: {str(e)}")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Error reading eval report: {str(exc)}")
 
 if __name__ == "__main__":
     uvicorn.run("backend.main:app", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))

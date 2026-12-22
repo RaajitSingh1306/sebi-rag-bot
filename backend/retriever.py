@@ -32,14 +32,15 @@ STOP_WORDS = {
 def tokenize_for_bm25(text: str) -> List[str]:
     """Tokenize text into lowercase alphanumeric words for BM25 matching, excluding common stop words."""
     tokens = re.findall(r"[a-zA-Z0-9_%]+", text.lower())
-    filtered = [t for t in tokens if t not in STOP_WORDS]
+    filtered = [token for token in tokens if token not in STOP_WORDS]
     return filtered if filtered else tokens
 
 
 def _chunk_key(payload: Dict[str, Any]) -> str:
-    cid = payload.get("chunk_id")
-    if cid:
-        return str(cid)
+    """Build a stable deduplication key for a chunk payload."""
+    chunk_id = payload.get("chunk_id")
+    if chunk_id:
+        return str(chunk_id)
     return f"{payload.get('source', 'unknown')}::{payload.get('page', 1)}::{payload.get('text', '')}"
 
 
@@ -65,6 +66,8 @@ def get_shared_client(url: Optional[str] = None, api_key: Optional[str] = None) 
 
 
 class HybridRetriever:
+    """Dense (Qdrant) + sparse (BM25Okapi) retriever with weighted hybrid scoring."""
+
     def __init__(
         self,
         url: Optional[str] = None,
@@ -73,6 +76,7 @@ class HybridRetriever:
         client: Optional[QdrantClient] = None,
         model_name: Optional[str] = None,
     ):
+        """Load chunks and vectors from memory or Qdrant, then build the BM25 index."""
         self.model_name = model_name or DEFAULT_EMBEDDING_MODEL
         self._embedder = None
         self._embedder_type = None
@@ -83,15 +87,15 @@ class HybridRetriever:
             self.client = client
             if all_chunks and isinstance(all_chunks[0], str):
                 self.chunks = [
-                    {"text": text, "source": "unknown", "doc_type": "regulation", "chunk_id": f"mem_{i}"}
-                    for i, text in enumerate(all_chunks)
+                    {"text": text, "source": "unknown", "doc_type": "regulation", "chunk_id": f"mem_{index}"}
+                    for index, text in enumerate(all_chunks)
                 ]
             else:
-                self.chunks = [dict(c) for c in all_chunks]
-            for c in self.chunks:
-                vec = c.get("_vector")
-                if vec is not None:
-                    self._vectors_by_key[_chunk_key(c)] = np.asarray(vec, dtype=np.float32)
+                self.chunks = [dict(chunk) for chunk in all_chunks]
+            for chunk in self.chunks:
+                vector = chunk.get("_vector")
+                if vector is not None:
+                    self._vectors_by_key[_chunk_key(chunk)] = np.asarray(vector, dtype=np.float32)
             self.qdrant_ok = len(self.chunks) > 0
         else:
             self.client = client if client is not None else get_shared_client(url=url, api_key=api_key)
@@ -110,24 +114,24 @@ class HybridRetriever:
                     if offset is None or len(points) >= 20_000:
                         break
                 self.chunks = []
-                for p in points:
-                    if not p.payload:
+                for point in points:
+                    if not point.payload:
                         continue
-                    payload = dict(p.payload)
+                    payload = dict(point.payload)
                     self.chunks.append(payload)
-                    if p.vector is not None and isinstance(p.vector, (list, np.ndarray)):
-                        self._vectors_by_key[_chunk_key(payload)] = np.asarray(p.vector, dtype=np.float32)
+                    if point.vector is not None and isinstance(point.vector, (list, np.ndarray)):
+                        self._vectors_by_key[_chunk_key(payload)] = np.asarray(point.vector, dtype=np.float32)
                 self.qdrant_ok = len(self.chunks) > 0
-            except Exception as e:
-                print(f"Warning: could not scroll chunks from Qdrant: {e}")
+            except Exception as error:
+                print(f"Warning: could not scroll chunks from Qdrant: {error}")
                 self.chunks = []
                 self.qdrant_ok = False
 
         self._key_to_idx: Dict[str, int] = {}
         if self.chunks:
-            for idx, c in enumerate(self.chunks):
-                self._key_to_idx[_chunk_key(c)] = idx
-            tokenized_corpus = [tokenize_for_bm25(c.get("text", "")) for c in self.chunks]
+            for index, chunk in enumerate(self.chunks):
+                self._key_to_idx[_chunk_key(chunk)] = index
+            tokenized_corpus = [tokenize_for_bm25(chunk.get("text", "")) for chunk in self.chunks]
             self.bm25 = BM25Okapi(tokenized_corpus)
         else:
             self.bm25 = None
@@ -173,16 +177,16 @@ class HybridRetriever:
         try:
             if self._embedder_type == "fastembed":
                 embeddings = list(embedder.embed([text]))
-                vec = np.array(embeddings[0], dtype=np.float32)
-                norm = np.linalg.norm(vec)
-                if norm > 0:
-                    vec = vec / norm
-                return vec.tolist()
+                vector = np.array(embeddings[0], dtype=np.float32)
+                vector_norm = np.linalg.norm(vector)
+                if vector_norm > 0:
+                    vector = vector / vector_norm
+                return vector.tolist()
             elif self._embedder_type == "sentence_transformers":
-                vec = embedder.encode(text, normalize_embeddings=True)
-                return np.asarray(vec, dtype=np.float32).tolist()
-        except Exception as e:
-            print(f"Error encoding text: {e}")
+                vector = embedder.encode(text, normalize_embeddings=True)
+                return np.asarray(vector, dtype=np.float32).tolist()
+        except Exception as error:
+            print(f"Error encoding text: {error}")
         return None
 
     def retrieve(self, query: str, k: int = 5) -> List[Dict[str, Any]]:
@@ -198,14 +202,14 @@ class HybridRetriever:
             try:
                 dense_points = []
                 if hasattr(self.client, "query_points"):
-                    res = self.client.query_points(
+                    response = self.client.query_points(
                         collection_name=COLLECTION_NAME,
                         query=query_vector,
                         limit=15,
                         with_payload=True,
                         with_vectors=False,
                     )
-                    dense_points = res.points
+                    dense_points = response.points
                 elif hasattr(self.client, "search"):
                     dense_points = self.client.search(
                         collection_name=COLLECTION_NAME,
@@ -213,8 +217,8 @@ class HybridRetriever:
                         limit=15,
                     )
 
-                for p in dense_points:
-                    payload = dict(p.payload or {})
+                for point in dense_points:
+                    payload = dict(point.payload or {})
                     text = payload.get("text", "")
                     if not text:
                         continue
@@ -225,30 +229,30 @@ class HybridRetriever:
                         "text": text,
                         "source": payload.get("source", "sebi_rbi_docs"),
                         "page": payload.get("page", 1),
-                        "dense_score": float(p.score),
+                        "dense_score": float(point.score),
                         "sparse_score": 0.0,
                     }
-            except Exception as e:
-                print(f"Dense Qdrant search failed, falling back: {e}")
+            except Exception as error:
+                print(f"Dense Qdrant search failed, falling back: {error}")
         elif query_vector is not None and self.chunks and self._vectors_by_key:
-            q_vec = np.asarray(query_vector, dtype=np.float32)
-            q_norm = float(np.linalg.norm(q_vec)) or 1.0
+            query_array = np.asarray(query_vector, dtype=np.float32)
+            query_norm = float(np.linalg.norm(query_array)) or 1.0
             scored = []
-            for c in self.chunks:
-                key = _chunk_key(c)
-                v = self._vectors_by_key.get(key)
-                if v is not None:
-                    v_norm = float(np.linalg.norm(v)) or 1.0
-                    scored.append((float(np.dot(v, q_vec) / (v_norm * q_norm)), key, c))
-            scored.sort(key=lambda x: x[0], reverse=True)
-            for ds, key, c in scored[:15]:
+            for chunk in self.chunks:
+                key = _chunk_key(chunk)
+                stored_vector = self._vectors_by_key.get(key)
+                if stored_vector is not None:
+                    vector_norm = float(np.linalg.norm(stored_vector)) or 1.0
+                    scored.append((float(np.dot(stored_vector, query_array) / (vector_norm * query_norm)), key, chunk))
+            scored.sort(key=lambda item: item[0], reverse=True)
+            for dense_score, key, chunk in scored[:15]:
                 candidates[key] = {
-                    "chunk_id": c.get("chunk_id"),
-                    "section": c.get("section", ""),
-                    "text": c.get("text", ""),
-                    "source": c.get("source", "sebi_rbi_docs"),
-                    "page": c.get("page", 1),
-                    "dense_score": ds,
+                    "chunk_id": chunk.get("chunk_id"),
+                    "section": chunk.get("section", ""),
+                    "text": chunk.get("text", ""),
+                    "source": chunk.get("source", "sebi_rbi_docs"),
+                    "page": chunk.get("page", 1),
+                    "dense_score": dense_score,
                     "sparse_score": 0.0,
                 }
 
@@ -257,25 +261,25 @@ class HybridRetriever:
         if self.bm25 and self.chunks:
             tokens = tokenize_for_bm25(query)
             bm25_scores = self.bm25.get_scores(tokens)
-            top_sparse_idx = np.argsort(bm25_scores)[::-1][:15]
-            for idx in top_sparse_idx:
-                score = float(bm25_scores[idx])
+            top_sparse_indices = np.argsort(bm25_scores)[::-1][:15]
+            for index in top_sparse_indices:
+                score = float(bm25_scores[index])
                 if score <= 0 and len(candidates) >= 5:
                     continue
-                c = self.chunks[idx]
-                text = c.get("text", "")
+                chunk = self.chunks[index]
+                text = chunk.get("text", "")
                 if not text:
                     continue
-                key = _chunk_key(c)
+                key = _chunk_key(chunk)
                 if key in candidates:
                     candidates[key]["sparse_score"] = score
                 else:
                     candidates[key] = {
-                        "chunk_id": c.get("chunk_id"),
-                        "section": c.get("section", ""),
+                        "chunk_id": chunk.get("chunk_id"),
+                        "section": chunk.get("section", ""),
                         "text": text,
-                        "source": c.get("source", "sebi_rbi_docs"),
-                        "page": c.get("page", 1),
+                        "source": chunk.get("source", "sebi_rbi_docs"),
+                        "page": chunk.get("page", 1),
                         "dense_score": 0.0,
                         "sparse_score": score,
                     }
@@ -290,29 +294,29 @@ class HybridRetriever:
                     item["sparse_score"] = float(bm25_scores[self._key_to_idx[key]])
 
         if query_vector is not None:
-            q_arr = np.asarray(query_vector, dtype=np.float32)
-            q_norm = float(np.linalg.norm(q_arr))
+            query_array = np.asarray(query_vector, dtype=np.float32)
+            query_norm = float(np.linalg.norm(query_array))
             for key, item in candidates.items():
-                if item["dense_score"] == 0.0 and q_norm > 0:
-                    stored_v = self._vectors_by_key.get(key)
-                    if stored_v is None:
-                        enc = self.encode_text(item["text"])
-                        stored_v = np.asarray(enc, dtype=np.float32) if enc is not None else None
-                    if stored_v is not None:
-                        v_norm = float(np.linalg.norm(stored_v))
-                        item["dense_score"] = float(np.dot(stored_v, q_arr) / (v_norm * q_norm)) if v_norm else 0.0
+                if item["dense_score"] == 0.0 and query_norm > 0:
+                    stored_vector = self._vectors_by_key.get(key)
+                    if stored_vector is None:
+                        encoded = self.encode_text(item["text"])
+                        stored_vector = np.asarray(encoded, dtype=np.float32) if encoded is not None else None
+                    if stored_vector is not None:
+                        vector_norm = float(np.linalg.norm(stored_vector))
+                        item["dense_score"] = float(np.dot(stored_vector, query_array) / (vector_norm * query_norm)) if vector_norm else 0.0
 
         candidate_list = list(candidates.values())
 
         # 3. Hybrid scoring (60% dense + 40% sparse)
         max_sparse = max([item["sparse_score"] for item in candidate_list] + [0.0])
         for item in candidate_list:
-            norm_sparse = (item["sparse_score"] / max_sparse) if max_sparse > 0 else 0.0
-            dense_s = item["dense_score"]
+            normalized_sparse = (item["sparse_score"] / max_sparse) if max_sparse > 0 else 0.0
+            dense_score = item["dense_score"]
             if query_vector is not None:
-                item["rerank_score"] = float(0.60 * dense_s + 0.40 * norm_sparse)
+                item["rerank_score"] = float(0.60 * dense_score + 0.40 * normalized_sparse)
             else:
-                item["rerank_score"] = float(norm_sparse)
+                item["rerank_score"] = float(normalized_sparse)
 
-        candidate_list.sort(key=lambda x: x["rerank_score"], reverse=True)
+        candidate_list.sort(key=lambda item: item["rerank_score"], reverse=True)
         return candidate_list[:k]

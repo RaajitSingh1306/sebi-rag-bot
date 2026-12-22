@@ -7,7 +7,7 @@ collection 'sebi_rbi_docs'.
 import os
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 import numpy as np
 import pymupdf as fitz
 from qdrant_client import QdrantClient
@@ -60,6 +60,7 @@ def get_qdrant_client() -> QdrantClient:
 
 
 def _doc_body_size(doc) -> float:
+    """Estimate the modal body font size across all spans in a PDF document."""
     from collections import Counter
 
     sizes = Counter()
@@ -77,23 +78,23 @@ def _split_footnotes(page, body_size: float):
     lines = []
     for block in page.get_text("dict", sort=True)["blocks"]:
         for line in block.get("lines", []):
-            spans = [s for s in line["spans"] if s["text"].strip()]
+            spans = [span for span in line["spans"] if span["text"].strip()]
             if spans:
-                size = max(spans, key=lambda s: len(s["text"]))["size"]
+                size = max(spans, key=lambda span: len(span["text"]))["size"]
                 lines.append((spans, size))
     start = None
     for i, (spans, size) in enumerate(lines):
-        text = "".join(s["text"] for s in spans).strip()
+        text = "".join(span["text"] for span in spans).strip()
         if size < limit and FOOTNOTE_START.match(text):
             start = i
             break
     kept, dropped = [], []
     for i, (spans, size) in enumerate(lines):
         if start is not None and i >= start and size < limit:
-            dropped.append("".join(s["text"] for s in spans).strip())
+            dropped.append("".join(span["text"] for span in spans).strip())
             continue
-        body = [s for s in spans if not (re.fullmatch(r"\s*\d{1,3}\s*", s["text"]) and s["size"] < body_size - 2)]
-        text = INLINE_MARK.sub("", "".join(s["text"] for s in body).strip())
+        body = [span for span in spans if not (re.fullmatch(r"\s*\d{1,3}\s*", span["text"]) and span["size"] < body_size - 2)]
+        text = INLINE_MARK.sub("", "".join(span["text"] for span in body).strip())
         text = re.sub(r"\s+", " ", text).strip()
         if text and not NOISE_LINE.match(text):
             kept.append(text)
@@ -136,6 +137,7 @@ def _word_safe_tail(text: str, chunk_overlap: int) -> str:
 
 
 def _looks_like_title_line(line: str) -> bool:
+    """Heuristically detect short standalone heading lines preceding a regulation number."""
     if not line or len(line) > 95:
         return False
     if line[0].islower() or line.startswith("(") or line.startswith("["):
@@ -148,39 +150,39 @@ def _looks_like_title_line(line: str) -> bool:
 
 def _split_oversized_unit(unit: str, chunk_size: int, chunk_overlap: int) -> List[str]:
     """Split a long clause along sentence boundaries first, falling back to word boundaries."""
-    sentences = [s.strip() for s in SENTENCE_SPLIT_RE.split(unit) if s.strip()]
+    sentences = [sentence.strip() for sentence in SENTENCE_SPLIT_RE.split(unit) if sentence.strip()]
     out: List[str] = []
-    cur = ""
-    for sent in sentences:
-        cand = f"{cur} {sent}".strip() if cur else sent
-        if len(cand) <= chunk_size:
-            cur = cand
+    current = ""
+    for sentence in sentences:
+        candidate = f"{current} {sentence}".strip() if current else sentence
+        if len(candidate) <= chunk_size:
+            current = candidate
         else:
-            if cur:
-                out.append(cur)
-                ov = _word_safe_tail(cur, chunk_overlap)
-                cand2 = f"{ov} {sent}".strip() if ov else sent
-                if len(cand2) <= chunk_size:
-                    cur = cand2
+            if current:
+                out.append(current)
+                overlap = _word_safe_tail(current, chunk_overlap)
+                candidate_with_overlap = f"{overlap} {sentence}".strip() if overlap else sentence
+                if len(candidate_with_overlap) <= chunk_size:
+                    current = candidate_with_overlap
                     continue
-                cur = ""
+                current = ""
             # Single sentence exceeds chunk_size -> word-safe split
-            words = sent.split()
-            temp = _word_safe_tail(out[-1], chunk_overlap) if out else ""
-            for w in words:
-                nxt = f"{temp} {w}".strip() if temp else w
-                if len(nxt) <= chunk_size:
-                    temp = nxt
+            words = sentence.split()
+            current_piece = _word_safe_tail(out[-1], chunk_overlap) if out else ""
+            for word in words:
+                next_piece = f"{current_piece} {word}".strip() if current_piece else word
+                if len(next_piece) <= chunk_size:
+                    current_piece = next_piece
                 else:
-                    if temp:
-                        out.append(temp)
-                        ov = _word_safe_tail(temp, chunk_overlap)
-                        temp = f"{ov} {w}".strip() if ov else w
+                    if current_piece:
+                        out.append(current_piece)
+                        overlap = _word_safe_tail(current_piece, chunk_overlap)
+                        current_piece = f"{overlap} {word}".strip() if overlap else word
                     else:
-                        temp = w
-            cur = temp
-    if cur:
-        out.append(cur)
+                        current_piece = word
+            current = current_piece
+    if current:
+        out.append(current)
     return out
 
 
@@ -205,11 +207,11 @@ def split_text_into_chunks(
     # Split on blank lines AND statutory clause markers (works on single-newline PDF extracts)
     raw_blocks = re.split(r"\n\n+", cleaned)
     units: List[str] = []
-    for blk in raw_blocks:
-        for sub in CLAUSE_BREAK_RE.split(blk):
-            norm_sub = re.sub(r"\s+", " ", sub).strip()
-            if norm_sub:
-                units.append(norm_sub)
+    for block in raw_blocks:
+        for sub_block in CLAUSE_BREAK_RE.split(block):
+            normalized_sub = re.sub(r"\s+", " ", sub_block).strip()
+            if normalized_sub:
+                units.append(normalized_sub)
 
     chunks: List[str] = []
     current = ""
@@ -221,23 +223,23 @@ def split_text_into_chunks(
             if current:
                 chunks.append((prefix + current).strip())
                 overlap_text = _word_safe_tail(current, chunk_overlap)
-                with_ov = f"{overlap_text} {unit}".strip() if overlap_text else unit
-                if len(with_ov) <= budget:
-                    current = with_ov
+                with_overlap = f"{overlap_text} {unit}".strip() if overlap_text else unit
+                if len(with_overlap) <= budget:
+                    current = with_overlap
                     continue
             pieces = _split_oversized_unit(
                 (f"{_word_safe_tail(current, chunk_overlap)} {unit}".strip() if current else unit),
                 budget,
                 chunk_overlap,
             )
-            for p in pieces[:-1]:
-                chunks.append((prefix + p).strip())
+            for piece in pieces[:-1]:
+                chunks.append((prefix + piece).strip())
             current = pieces[-1] if pieces else ""
 
     if current.strip():
         chunks.append((prefix + current.strip()).strip())
 
-    return [c for c in chunks if len(c) > 20]
+    return [chunk for chunk in chunks if len(chunk) > 20]
 
 
 def chunk_document_pages(
@@ -251,146 +253,146 @@ def chunk_document_pages(
     unit_word = "Section" if "dpdpa" in source_name.lower() else ("Para" if "rbi" in source_name.lower() else "Regulation")
 
     stream: List[Tuple[str, int]] = []
-    for p in pages:
-        pno = p["page_num"]
-        lines = p.get("lines") or [ln.strip() for ln in p.get("text", "").splitlines() if ln.strip()]
-        for ln in lines:
-            if ln:
-                stream.append((ln, pno))
+    for page_info in pages:
+        page_num = page_info["page_num"]
+        lines = page_info.get("lines") or [line.strip() for line in page_info.get("text", "").splitlines() if line.strip()]
+        for line in lines:
+            if line:
+                stream.append((line, page_num))
 
     sections: List[Dict[str, Any]] = []
     chapter = ""
     heading = ""
-    cur_lines: List[Tuple[str, int]] = []
+    current_lines: List[Tuple[str, int]] = []
 
     def flush_section():
-        nonlocal cur_lines
-        if not cur_lines:
+        nonlocal current_lines
+        if not current_lines:
             return
-        start_page = cur_lines[0][1]
-        sec_label = " | ".join(x for x in (doc_label, chapter, heading) if x)
-        body = "\n".join(ln for ln, _ in cur_lines)
+        start_page = current_lines[0][1]
+        section_label = " | ".join(part for part in (doc_label, chapter, heading) if part)
+        body = "\n".join(line for line, _ in current_lines)
         sections.append(
             {
-                "heading_prefix": f"[{sec_label}]",
+                "heading_prefix": f"[{section_label}]",
                 "section": heading or chapter or doc_label,
                 "page": start_page,
-                "lines": list(cur_lines),
+                "lines": list(current_lines),
                 "body": body,
             }
         )
-        cur_lines = []
+        current_lines = []
 
     i = 0
     n = len(stream)
     while i < n:
-        ln, pno = stream[i]
+        line, page_num = stream[i]
 
-        if CHAPTER_RE.match(ln):
+        if CHAPTER_RE.match(line):
             flush_section()
-            chapter = ln.rstrip(".")
+            chapter = line.rstrip(".")
             heading = ""
             i += 1
             continue
 
-        if SUBHEADING_RE.match(ln) and "rbi" in source_name.lower():
+        if SUBHEADING_RE.match(line) and "rbi" in source_name.lower():
             flush_section()
-            heading = ln.rstrip(".")
+            heading = line.rstrip(".")
             i += 1
             continue
 
-        if EXPLICIT_REG_RE.match(ln) and len(ln) <= 100:
+        if EXPLICIT_REG_RE.match(line) and len(line) <= 100:
             flush_section()
-            heading = ln.rstrip(".")
-            cur_lines.append((ln, pno))
+            heading = line.rstrip(".")
+            current_lines.append((line, page_num))
             i += 1
             continue
 
         # Title line followed by standalone "17." or "62D. (1)..."
-        if i + 1 < n and _looks_like_title_line(ln):
-            nxt_ln, nxt_pno = stream[i + 1]
-            m_only = REG_NUM_ONLY_RE.match(nxt_ln)
-            m_inl = REG_NUM_INLINE_RE.match(nxt_ln)
-            if m_only:
+        if i + 1 < n and _looks_like_title_line(line):
+            next_line, next_page_num = stream[i + 1]
+            only_num_match = REG_NUM_ONLY_RE.match(next_line)
+            inline_num_match = REG_NUM_INLINE_RE.match(next_line)
+            if only_num_match:
                 flush_section()
-                reg_no = m_only.group(1)
-                heading = f"{unit_word} {reg_no}: {ln.rstrip('.')}"
-                cur_lines.append((f"{heading}.", pno))
+                reg_no = only_num_match.group(1)
+                heading = f"{unit_word} {reg_no}: {line.rstrip('.')}"
+                current_lines.append((f"{heading}.", page_num))
                 i += 2
                 continue
-            if m_inl:
+            if inline_num_match:
                 flush_section()
-                reg_no, rest = m_inl.group(1), m_inl.group(2)
-                heading = f"{unit_word} {reg_no}: {ln.rstrip('.')}"
-                cur_lines.append((f"{heading}. {rest}", nxt_pno))
+                reg_no, rest = inline_num_match.group(1), inline_num_match.group(2)
+                heading = f"{unit_word} {reg_no}: {line.rstrip('.')}"
+                current_lines.append((f"{heading}. {rest}", next_page_num))
                 i += 2
                 continue
 
         # Standalone "17." or inline "17. (1) ..." at top level
-        m_only = REG_NUM_ONLY_RE.match(ln)
-        if m_only:
+        only_num_match = REG_NUM_ONLY_RE.match(line)
+        if only_num_match:
             flush_section()
-            reg_no = m_only.group(1)
+            reg_no = only_num_match.group(1)
             heading = f"{unit_word} {reg_no}"
-            cur_lines.append((f"{unit_word} {reg_no}.", pno))
+            current_lines.append((f"{unit_word} {reg_no}.", page_num))
             i += 1
             continue
 
-        m_inl = REG_NUM_INLINE_RE.match(ln)
-        if m_inl and ("rbi" in source_name.lower() or m_inl.group(2).startswith("(")):
+        inline_num_match = REG_NUM_INLINE_RE.match(line)
+        if inline_num_match and ("rbi" in source_name.lower() or inline_num_match.group(2).startswith("(")):
             flush_section()
-            reg_no, rest = m_inl.group(1), m_inl.group(2)
+            reg_no, rest = inline_num_match.group(1), inline_num_match.group(2)
             heading = f"{unit_word} {reg_no}"
-            cur_lines.append((f"{unit_word} {reg_no}. {rest}", pno))
+            current_lines.append((f"{unit_word} {reg_no}. {rest}", page_num))
             i += 1
             continue
 
-        cur_lines.append((ln, pno))
+        current_lines.append((line, page_num))
         i += 1
 
     flush_section()
 
     doc_chunks: List[Dict[str, Any]] = []
-    c_counter = 0
+    chunk_counter = 0
     stem = Path(source_name).stem
-    for sec in sections:
-        # Map character offset in sec["body"] back to accurate starting PDF page
+    for section in sections:
+        # Map character offset in section["body"] back to accurate starting PDF page
         char_pages: List[int] = []
-        for idx_ln, (ln_txt, ln_pg) in enumerate(sec["lines"]):
-            char_pages.extend([ln_pg] * (len(ln_txt) + (1 if idx_ln < len(sec["lines"]) - 1 else 0)))
+        for line_idx, (line_text, line_page) in enumerate(section["lines"]):
+            char_pages.extend([line_page] * (len(line_text) + (1 if line_idx < len(section["lines"]) - 1 else 0)))
 
         pieces = split_text_into_chunks(
-            sec["body"],
+            section["body"],
             chunk_size=chunk_size,
             chunk_overlap=chunk_overlap,
-            heading_prefix=sec["heading_prefix"],
+            heading_prefix=section["heading_prefix"],
         )
         search_pos = 0
-        norm_body = re.sub(r"\s+", " ", sec["body"])
+        normalized_body = re.sub(r"\s+", " ", section["body"])
         for piece in pieces:
-            raw_part = piece[len(sec["heading_prefix"]) :].strip()
+            raw_part = piece[len(section["heading_prefix"]) :].strip()
             probe = raw_part[:45]
-            pos = norm_body.find(probe, search_pos)
+            pos = normalized_body.find(probe, search_pos)
             if pos == -1:
-                pos = norm_body.find(probe)
+                pos = normalized_body.find(probe)
             if pos != -1:
                 search_pos = pos
-                pg_idx = min(pos, len(char_pages) - 1) if char_pages else 0
-                pg = char_pages[pg_idx] if char_pages else sec["page"]
+                page_char_index = min(pos, len(char_pages) - 1) if char_pages else 0
+                page_num = char_pages[page_char_index] if char_pages else section["page"]
             else:
-                pg = sec["page"]
+                page_num = section["page"]
 
             doc_chunks.append(
                 {
                     "text": piece,
                     "source": source_name,
                     "doc_type": "regulation",
-                    "section": sec["section"],
-                    "page": pg,
-                    "chunk_id": f"{stem}_p{pg}_c{c_counter}",
+                    "section": section["section"],
+                    "page": page_num,
+                    "chunk_id": f"{stem}_p{page_num}_c{chunk_counter}",
                 }
             )
-            c_counter += 1
+            chunk_counter += 1
 
     return doc_chunks
 
@@ -400,20 +402,20 @@ def _load_batch_encoder(model_name: str):
     try:
         from fastembed import TextEmbedding
 
-        fe = TextEmbedding(model_name=model_name)
+        fastembed_model = TextEmbedding(model_name=model_name)
 
         def _enc_fe(texts: List[str]) -> List[np.ndarray]:
             out = []
-            for vec in fe.embed(texts):
-                arr = np.asarray(vec, dtype="float32")
-                norm = np.linalg.norm(arr)
-                out.append(arr / norm if norm else arr)
+            for embedding in fastembed_model.embed(texts):
+                embedding_array = np.asarray(embedding, dtype="float32")
+                vector_norm = np.linalg.norm(embedding_array)
+                out.append(embedding_array / vector_norm if vector_norm else embedding_array)
             return out
 
         print(f"Loaded fastembed encoder: {model_name}")
         return _enc_fe
-    except Exception as e:
-        print(f"fastembed unavailable ({e}); falling back to SentenceTransformer ({model_name}) ...")
+    except Exception as error:
+        print(f"fastembed unavailable ({error}); falling back to SentenceTransformer ({model_name}) ...")
 
     from sentence_transformers import SentenceTransformer
 
@@ -423,8 +425,8 @@ def _load_batch_encoder(model_name: str):
         st_model = SentenceTransformer(model_name)
 
     def _enc_st(texts: List[str]) -> List[np.ndarray]:
-        vecs = st_model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
-        return [np.asarray(v, dtype="float32") for v in vecs]
+        embeddings = st_model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+        return [np.asarray(embedding, dtype="float32") for embedding in embeddings]
 
     print(f"Loaded SentenceTransformer encoder: {model_name}")
     return _enc_st
@@ -436,7 +438,7 @@ def ingest_directory(data_dir: Path = Path("data")):
     if not pdf_files:
         raise FileNotFoundError(f"No PDF files found in {data_dir.resolve()}")
 
-    print(f"Found {len(pdf_files)} PDFs: {[f.name for f in pdf_files]}")
+    print(f"Found {len(pdf_files)} PDFs: {[pdf_file.name for pdf_file in pdf_files]}")
 
     all_chunks: List[Dict[str, Any]] = []
     for pdf_path in pdf_files:
@@ -450,7 +452,7 @@ def ingest_directory(data_dir: Path = Path("data")):
     encode_batch = _load_batch_encoder(DEFAULT_MODEL)
 
     client = get_qdrant_client()
-    collections = [c.name for c in client.get_collections().collections]
+    collections = [collection.name for collection in client.get_collections().collections]
     if COLLECTION_NAME in collections:
         print(f"Recreating collection '{COLLECTION_NAME}' ...")
         client.delete_collection(collection_name=COLLECTION_NAME)
@@ -471,8 +473,8 @@ def ingest_directory(data_dir: Path = Path("data")):
 
         points = [
             PointStruct(
-                id=i + idx,
-                vector=embeddings[idx].tolist(),
+                id=i + offset,
+                vector=embeddings[offset].tolist(),
                 payload={
                     "text": item["text"],
                     "source": item["source"],
@@ -482,7 +484,7 @@ def ingest_directory(data_dir: Path = Path("data")):
                     "chunk_id": item["chunk_id"],
                 },
             )
-            for idx, item in enumerate(batch)
+            for offset, item in enumerate(batch)
         ]
         client.upsert(collection_name=COLLECTION_NAME, points=points)
 

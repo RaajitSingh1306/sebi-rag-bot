@@ -15,10 +15,12 @@ END = "<!-- EVAL_RESULTS:END -->"
 
 
 def load_json(name: str) -> dict:
+    """Load a JSON evaluation artifact from eval/."""
     return json.loads((EVAL / name).read_text(encoding="utf-8"))
 
 
 def build_block() -> tuple[str, dict]:
+    """Render the README EVAL_RESULTS markdown block and return summary metadata."""
     dev = load_json("retrieval_report.json")
     ho1 = load_json("heldout1_clause.json")
     ho2 = load_json("heldout2_clause.json")
@@ -26,15 +28,15 @@ def build_block() -> tuple[str, dict]:
 
     n_chunks = dev["run"]["n_chunks"]
     sha = dev["run"]["corpus_sha256"]
-    dev_hits = sum(1 for d in dev["details"] if d["hit"])
-    ho1_hits = sum(1 for d in ho1["details"] if d["hit"])
-    ho2_hits = sum(1 for d in ho2["details"] if d["hit"])
+    dev_hits = sum(1 for detail in dev["details"] if detail["hit"])
+    ho1_hits = sum(1 for detail in ho1["details"] if detail["hit"])
+    ho2_hits = sum(1 for detail in ho2["details"] if detail["hit"])
     ho_tot_hits = ho1_hits + ho2_hits
     ho_tot_n = ho1["n_cases"] + ho2["n_cases"]
     ho_mean_mrr = round((ho1["mrr"] + ho2["mrr"]) / 2.0, 4)
 
-    misses_dev = [d["id"] for d in dev["details"] if not d["hit"]]
-    misses_ho = [d["id"] for d in ho1["details"] if not d["hit"]] + [d["id"] for d in ho2["details"] if not d["hit"]]
+    misses_dev = [detail["id"] for detail in dev["details"] if not detail["hit"]]
+    misses_ho = [detail["id"] for detail in ho1["details"] if not detail["hit"]] + [detail["id"] for detail in ho2["details"] if not detail["hit"]]
 
     lines = [
         "### Retrieval quality (`scripts/eval_retrieval.py`, `scripts/eval_heldout.py`)",
@@ -75,6 +77,7 @@ def build_block() -> tuple[str, dict]:
 
 
 def main() -> int:
+    """Update README.md between EVAL_RESULTS markers, or check sync with --check."""
     block, meta = build_block()
     readme_path = ROOT / "README.md"
     raw = readme_path.read_text(encoding="utf-8")

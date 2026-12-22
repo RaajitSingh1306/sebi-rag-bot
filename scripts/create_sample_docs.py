@@ -1,6 +1,5 @@
 """Generate SYNTHETIC demo PDFs (hand-written text, NOT the official regulations) into data_demo/.
 Never writes to data/. Not used for any reported number."""
-import os
 from pathlib import Path
 import pymupdf as fitz
 
@@ -123,6 +122,7 @@ DOCUMENTS = {
 }
 
 def create_pdf(filename: str, sections: list):
+    """Create a single synthetic demo PDF in data_demo/ from title/body section pairs."""
     pdf_path = DATA_DIR / filename
     doc = fitz.open()
     for title, text in sections:
@@ -136,9 +136,10 @@ def create_pdf(filename: str, sections: list):
     print(f"Created {pdf_path} ({len(sections)} pages)")
 
 def main():
+    """Generate all synthetic demo regulatory PDFs in data_demo/."""
     print("Generating SYNTHETIC demo PDFs in data_demo/ ...")
-    for fname, sections in DOCUMENTS.items():
-        create_pdf(fname, sections)
+    for filename, sections in DOCUMENTS.items():
+        create_pdf(filename, sections)
     print("Generated 5 SYNTHETIC PDFs in data_demo/ (not for reported results).")
 
 if __name__ == "__main__":

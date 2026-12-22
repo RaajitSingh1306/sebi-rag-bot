@@ -11,6 +11,28 @@ A portfolio project: a **multi-agent compliance and quantitative market intellig
 
 ---
 
+## Quick Start & Repo Layout
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+cp .env.example .env                    # set GROQ_API_KEY (QDRANT_* optional; defaults to ./qdrant_data)
+python scripts/ingest_docs.py           # ingest data/*.pdf into Qdrant collection sebi_rbi_docs
+uvicorn backend.main:app --reload       # API on http://localhost:8000 (/docs, /health, /query)
+python -m pytest -q                     # 22 offline hermetic tests
+python scripts/render_readme.py --check # verify EVAL_RESULTS block matches eval/*.json
+```
+
+| Path | Role |
+|---|---|
+| `backend/` | FastAPI serving layer (`main.py`), LangGraph router/agents (`agents.py`), and hybrid dense+BM25 retriever (`retriever.py`) |
+| `scripts/` | PDF ingestion (`ingest_docs.py`), retrieval/LLM-judge evals (`eval_retrieval.py`, `eval_heldout.py`, `eval_rag.py`), README sync (`render_readme.py`), synthetic demo PDF generator (`create_sample_docs.py`) |
+| `frontend/` | Next.js 14 + Tailwind dark-mode chat UI |
+| `data/` | 5 official Indian regulatory source PDFs (LODR, SAST, ICDR, RBI draft MRM, DPDPA) |
+| `eval/` | Saved evaluation reports (`retrieval_report.json`, `heldout*.json`, `ragas_report.json`, `history/`) |
+| `tests/` | Offline pytest suite covering retriever, agents, and API |
+
+---
+
 ## Table of Contents
 
 - [1. What This Project Does](#1-what-this-project-does)

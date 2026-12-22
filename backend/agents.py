@@ -3,7 +3,6 @@ Routes compliance/regulatory queries to rag_agent and market data queries to qua
 Powered by Groq (Llama 3.3 70B versatile).
 """
 import os
-import re
 import operator
 from typing import TypedDict, Annotated, List, Dict, Any, Optional
 import httpx
@@ -82,11 +81,11 @@ def supervisor(state: AgentState) -> Dict[str, Any]:
         "anchor investor", "public shareholding", "board of directors", "independent director"
     ]
     query_lower = user_query.lower()
-    has_quant = any(k in query_lower for k in quant_keywords)
-    has_comp = any(r in query_lower for r in compliance_keywords)
-    if has_quant and not has_comp:
+    has_quant_keyword = any(keyword in query_lower for keyword in quant_keywords)
+    has_compliance_keyword = any(keyword in query_lower for keyword in compliance_keywords)
+    if has_quant_keyword and not has_compliance_keyword:
         return {"next_agent": "quant_agent"}
-    if has_comp and not has_quant:
+    if has_compliance_keyword and not has_quant_keyword:
         return {"next_agent": "rag_agent"}
 
     # Attempt LLM-based classification if available
@@ -123,7 +122,7 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
     retriever = get_retriever()
     retrieved_chunks = retriever.retrieve(user_query, k=5)
 
-    top_score = (max((c.get("dense_score", 0.0) for c in retrieved_chunks), default=0.0) or retrieved_chunks[0].get("rerank_score", 0.0)) if retrieved_chunks else 0.0
+    top_score = (max((chunk.get("dense_score", 0.0) for chunk in retrieved_chunks), default=0.0) or retrieved_chunks[0].get("rerank_score", 0.0)) if retrieved_chunks else 0.0
 
     if not retrieved_chunks or top_score < RAG_RELEVANCE_THRESHOLD:
         return {
@@ -140,13 +139,13 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
     # Format context and citations
     context_blocks = []
     sources_summary = []
-    for idx, chunk in enumerate(retrieved_chunks, start=1):
-        src = chunk.get("source", "sebi_rbi_docs")
+    for index, chunk in enumerate(retrieved_chunks, start=1):
+        source_name = chunk.get("source", "sebi_rbi_docs")
         page = chunk.get("page", 1)
         text = chunk.get("text", "").strip()
-        context_blocks.append(f"[Source {idx}: {src} (Page {page})]\n{text}")
+        context_blocks.append(f"[Source {index}: {source_name} (Page {page})]\n{text}")
         sources_summary.append({
-            "source": src,
+            "source": source_name,
             "page": page,
             "text": text,
             "score": chunk.get("rerank_score", 0.0)
@@ -168,25 +167,25 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
                 "5. Maintain a professional, concise, and audit-ready compliance tone."
             )
             user_prompt = f"REGULATORY CONTEXT:\n{combined_context}\n\nUSER QUESTION:\n{user_query}\n\nCOMPLIANCE ANSWER:"
-            ai_msg = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
-            answer = ai_msg.content.strip()
+            ai_message = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+            answer = ai_message.content.strip()
             return {
                 "messages": [AIMessage(content=answer)],
                 "sources": sources_summary,
             }
-        except Exception as e:
-            print(f"RAG agent Groq LLM call failed: {e}")
+        except Exception as error:
+            print(f"RAG agent Groq LLM call failed: {error}")
             try:
                 fallback_llm = get_llm(model="llama-3.3-70b-versatile")
                 if fallback_llm:
-                    ai_msg = fallback_llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
-                    answer = ai_msg.content.strip()
+                    ai_message = fallback_llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
+                    answer = ai_message.content.strip()
                     return {
                         "messages": [AIMessage(content=answer)],
                         "sources": sources_summary,
                     }
-            except Exception as e2:
-                print(f"RAG agent fallback LLM call failed: {e2}")
+            except Exception as fallback_error:
+                print(f"RAG agent fallback LLM call failed: {fallback_error}")
 
     # Deterministic grounded extraction fallback
     top_chunk = retrieved_chunks[0]
@@ -194,7 +193,7 @@ def rag_agent(state: AgentState) -> Dict[str, Any]:
         f"[Grounded Regulatory Extract]\n"
         f"Based on {top_chunk.get('source', 'SEBI document')} (Page {top_chunk.get('page', 1)}):\n"
         f"{top_chunk.get('text', '')[:400]}...\n\n"
-        f"Citations: {', '.join({c.get('source', 'unknown') for c in retrieved_chunks})}"
+        f"Citations: {', '.join({chunk.get('source', 'unknown') for chunk in retrieved_chunks})}"
     )
     return {
         "messages": [AIMessage(content=fallback_answer)],
@@ -212,16 +211,16 @@ def quant_agent(state: AgentState) -> Dict[str, Any]:
 
     try:
         with httpx.Client(timeout=8.0) as client:
-            resp_curr = client.get(f"{p1_url}/forecast/latest")
-            resp_bt = client.get(f"{p1_url}/backtest")
-            if resp_curr.status_code == 200:
-                latest_json = resp_curr.json()
-                bt_json = resp_bt.json() if resp_bt.status_code == 200 else {}
-                market_data = {"latest": latest_json, "backtest": bt_json}
+            latest_response = client.get(f"{p1_url}/forecast/latest")
+            backtest_response = client.get(f"{p1_url}/backtest")
+            if latest_response.status_code == 200:
+                latest_json = latest_response.json()
+                backtest_json = backtest_response.json() if backtest_response.status_code == 200 else {}
+                market_data = {"latest": latest_json, "backtest": backtest_json}
             else:
-                error_msg = f"Volatility API returned HTTP status {resp_curr.status_code}"
-    except Exception as e:
-        error_msg = f"Could not reach Volatility API at {p1_url} ({str(e)})"
+                error_msg = f"Volatility API returned HTTP status {latest_response.status_code}"
+    except Exception as error:
+        error_msg = f"Could not reach Volatility API at {p1_url} ({str(error)})"
 
     if error_msg or not market_data:
         fallback = (
@@ -235,62 +234,62 @@ def quant_agent(state: AgentState) -> Dict[str, Any]:
         }
 
     latest = market_data.get("latest", {}) if isinstance(market_data.get("latest"), dict) else {}
-    bt = market_data.get("backtest", {}) if isinstance(market_data.get("backtest"), dict) else {}
-    bh = bt.get("buy_and_hold", {}) if isinstance(bt.get("buy_and_hold"), dict) else {}
-    g15 = (bt.get("strategies", {}) or {}).get("garch_target_15", {}) if isinstance(bt.get("strategies"), dict) else {}
+    backtest = market_data.get("backtest", {}) if isinstance(market_data.get("backtest"), dict) else {}
+    buy_and_hold = backtest.get("buy_and_hold", {}) if isinstance(backtest.get("buy_and_hold"), dict) else {}
+    garch_15 = (backtest.get("strategies", {}) or {}).get("garch_target_15", {}) if isinstance(backtest.get("strategies"), dict) else {}
 
-    def _pct(val):
-        return f"{float(val) * 100:.2f}%" if isinstance(val, (int, float)) else "N/A"
+    def _pct(value):
+        return f"{float(value) * 100:.2f}%" if isinstance(value, (int, float)) else "N/A"
 
-    def _num(val, fmt=".3f"):
-        return f"{float(val):{fmt}}" if isinstance(val, (int, float)) else "N/A"
+    def _num(value, fmt=".3f"):
+        return f"{float(value):{fmt}}" if isinstance(value, (int, float)) else "N/A"
 
     as_of = latest.get("as_of") or "Unknown"
     regime = latest.get("regime") or "Unknown"
-    p_high = _num(latest.get("p_high_regime"))
+    high_regime_prob = _num(latest.get("p_high_regime"))
     har_vol = _pct(latest.get("har_vol_ann"))
     garch_vol = _pct(latest.get("garch_vol_ann"))
     realized_5d = _pct(latest.get("realized_5d_vol_ann"))
 
-    bh_sharpe = _num(bh.get("sharpe"))
-    bh_dd = _pct(bh.get("max_drawdown"))
-    g15_sharpe = _num(g15.get("sharpe"))
-    g15_dd = _pct(g15.get("max_drawdown"))
+    buy_and_hold_sharpe = _num(buy_and_hold.get("sharpe"))
+    buy_and_hold_drawdown = _pct(buy_and_hold.get("max_drawdown"))
+    garch_15_sharpe = _num(garch_15.get("sharpe"))
+    garch_15_drawdown = _pct(garch_15.get("max_drawdown"))
 
-    context_str = (
+    market_context = (
         f"As of: {as_of}\n"
-        f"Regime: {regime} (P(high-vol) = {p_high})\n"
+        f"Regime: {regime} (P(high-vol) = {high_regime_prob})\n"
         f"HAR-RV 5d Forecast Vol (ann.): {har_vol}\n"
         f"GARCH(1,1)-t 5d Forecast Vol (ann.): {garch_vol}\n"
         f"Realized 5d Vol (ann.): {realized_5d}\n"
-        f"Overlay Backtest (garch_target_15): Sharpe {g15_sharpe}, Max Drawdown {g15_dd}\n"
-        f"Buy & Hold Benchmark: Sharpe {bh_sharpe}, Max Drawdown {bh_dd}"
+        f"Overlay Backtest (garch_target_15): Sharpe {garch_15_sharpe}, Max Drawdown {garch_15_drawdown}\n"
+        f"Buy & Hold Benchmark: Sharpe {buy_and_hold_sharpe}, Max Drawdown {buy_and_hold_drawdown}"
     )
 
     llm = get_llm()
     if llm:
         try:
-            sys_prompt = (
+            system_prompt = (
                 "You are a quantitative finance analyst. Summarize only the provided market regime, "
                 "volatility forecast, and backtest numbers clearly and concisely. Never invent missing metrics."
             )
-            user_prompt = f"MARKET DATA:\n{context_str}\n\nUSER QUESTION:\n{user_query}\n\nANALYSIS:"
-            ai_msg = llm.invoke([SystemMessage(content=sys_prompt), HumanMessage(content=user_prompt)])
+            user_prompt = f"MARKET DATA:\n{market_context}\n\nUSER QUESTION:\n{user_query}\n\nANALYSIS:"
+            ai_message = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
             return {
-                "messages": [AIMessage(content=ai_msg.content.strip())],
-                "sources": [{"source": f"VIP API ({p1_url}/forecast/latest)", "text": context_str, "score": 1.0}],
+                "messages": [AIMessage(content=ai_message.content.strip())],
+                "sources": [{"source": f"VIP API ({p1_url}/forecast/latest)", "text": market_context, "score": 1.0}],
             }
-        except Exception as e:
-            print(f"Quant agent Groq LLM call failed: {e}")
+        except Exception as error:
+            print(f"Quant agent Groq LLM call failed: {error}")
 
     summary = (
-        f"As of {as_of} — Regime: {regime} (P(high-vol)={p_high}). "
+        f"As of {as_of} — Regime: {regime} (P(high-vol)={high_regime_prob}). "
         f"5d Forecast Vol: HAR-RV {har_vol}, GARCH(1,1)-t {garch_vol} (Realized 5d: {realized_5d}). "
-        f"Overlay garch_target_15 Sharpe {g15_sharpe} (Max DD {g15_dd}) vs Buy & Hold Sharpe {bh_sharpe} (Max DD {bh_dd})."
+        f"Overlay garch_target_15 Sharpe {garch_15_sharpe} (Max DD {garch_15_drawdown}) vs Buy & Hold Sharpe {buy_and_hold_sharpe} (Max DD {buy_and_hold_drawdown})."
     )
     return {
         "messages": [AIMessage(content=summary)],
-        "sources": [{"source": f"VIP API ({p1_url}/forecast/latest)", "text": context_str, "score": 1.0}],
+        "sources": [{"source": f"VIP API ({p1_url}/forecast/latest)", "text": market_context, "score": 1.0}],
     }
 
 def route_decision(state: AgentState) -> str:

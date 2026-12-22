@@ -2,7 +2,6 @@
 Computes Recall@K and MRR across regulatory benchmark test cases.
 Saves results to eval/retrieval_report.json.
 """
-import os
 import sys
 import json
 import hashlib
@@ -10,7 +9,7 @@ import platform
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Dict, Any
 
 # Ensure project root is in sys.path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -88,6 +87,7 @@ TEST_CASES = [
 
 
 def evaluate_retrieval(k: int = 5) -> Dict[str, Any]:
+    """Run dev benchmark Recall@K and MRR evaluation and save eval/retrieval_report.json."""
     print(f"Initializing HybridRetriever for Recall@{k} and MRR evaluation...")
     retriever = HybridRetriever()
 
@@ -100,30 +100,30 @@ def evaluate_retrieval(k: int = 5) -> Dict[str, Any]:
     print("-" * 75)
 
     for case in TEST_CASES:
-        cid = case["id"]
+        case_id = case["id"]
         query = case["query"]
-        expected_src = case["expected_source"].lower()
-        keywords = [kw.lower() for kw in case["target_keywords"]]
+        expected_source = case["expected_source"].lower()
+        keywords = [keyword.lower() for keyword in case["target_keywords"]]
 
         retrieved = retriever.retrieve(query, k=k)
 
         first_hit_rank = None
-        for rank_idx, item in enumerate(retrieved, start=1):
+        for rank_index, item in enumerate(retrieved, start=1):
             text_lower = " ".join(item.get("text", "").lower().split())  # whitespace-normalised
-            item_src = item.get("source", "").lower()
+            item_source = item.get("source", "").lower()
 
             # A hit matches the source document and at least one target keyword
-            has_keyword = any(kw in text_lower for kw in keywords)
-            source_matches = expected_src in item_src
+            has_keyword = any(keyword in text_lower for keyword in keywords)
+            source_matches = expected_source in item_source
 
             if has_keyword and source_matches:
-                first_hit_rank = rank_idx
+                first_hit_rank = rank_index
                 break
 
         if first_hit_rank is not None and first_hit_rank <= k:
             hits_at_k += 1
-            rr = 1.0 / first_hit_rank
-            reciprocal_ranks.append(rr)
+            reciprocal_rank = 1.0 / first_hit_rank
+            reciprocal_ranks.append(reciprocal_rank)
             hit_str = "YES"
             rank_str = str(first_hit_rank)
         else:
@@ -131,19 +131,19 @@ def evaluate_retrieval(k: int = 5) -> Dict[str, Any]:
             hit_str = "NO"
             rank_str = "N/A"
 
-        top_src = retrieved[0].get("source", "none") if retrieved else "none"
+        top_source = retrieved[0].get("source", "none") if retrieved else "none"
         short_query = query[:42] + "..." if len(query) > 45 else query
-        print(f"{cid:<6} | {short_query:<45} | {hit_str:<5} | {rank_str:<5} | {top_src:<20}")
+        print(f"{case_id:<6} | {short_query:<45} | {hit_str:<5} | {rank_str:<5} | {top_source:<20}")
 
         results_detail.append({
-            "id": cid,
+            "id": case_id,
             "query": query,
             "hit": hit_str == "YES",
             "rank": first_hit_rank,
             "expected_source": case["expected_source"],
             "top_retrieved": [
-                {"source": r.get("source"), "score": r.get("rerank_score"), "snippet": r.get("text")[:100]}
-                for r in retrieved[:3]
+                {"source": item.get("source"), "score": item.get("rerank_score"), "snippet": item.get("text")[:100]}
+                for item in retrieved[:3]
             ]
         })
 
@@ -158,18 +158,18 @@ def evaluate_retrieval(k: int = 5) -> Dict[str, Any]:
 
     eval_dir = Path("eval")
     eval_dir.mkdir(exist_ok=True)
-    def _ver(pkg):
+    def _get_version(package):
         try:
-            return metadata.version(pkg)
+            return metadata.version(package)
         except Exception:
             return None
 
-    corpus_texts = sorted(c.get("text", "") for c in retriever.chunks)
+    corpus_texts = sorted(chunk.get("text", "") for chunk in retriever.chunks)
     run_info = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python": platform.python_version(),
         "platform": platform.platform(),
-        "packages": {p: _ver(p) for p in ("fastembed", "rank-bm25", "qdrant-client", "numpy")},
+        "packages": {package: _get_version(package) for package in ("fastembed", "rank-bm25", "qdrant-client", "numpy")},
         "embedding_model": retriever.model_name,
         "dense_active": retriever.encode_text("probe") is not None,
         "fusion": "0.60*dense + 0.40*bm25/max_bm25",

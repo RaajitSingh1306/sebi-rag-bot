@@ -8,8 +8,8 @@ Judge failures are recorded as None and counted, never replaced by a default sco
 Saves results to eval/ragas_report.json.
 """
 import os
+import re
 import sys
-import types
 import json
 import time
 import hashlib
@@ -17,7 +17,6 @@ import platform
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
-from typing import List, Dict, Any
 
 # Ensure project root is in sys.path and stdout handles unicode
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -87,21 +86,23 @@ TEST_DATASET = [
 ]
 
 
-def _f(x):
-    return "FAILED" if x is None else f"{x:.2f}"
+def _format_score(score):
+    """Format a metric score to two decimal places or return FAILED for None."""
+    return "FAILED" if score is None else f"{score:.2f}"
 
 def _judge(llm, prompt, tries=4):
     """Call the judge with backoff; raise the last error if every try fails."""
-    last = None
+    last_error = None
     for attempt in range(tries):
         try:
             return llm.invoke([HumanMessage(content=prompt)]).content.strip()
-        except Exception as e:
-            last = e
+        except Exception as error:
+            last_error = error
             time.sleep(5 * (attempt + 1))
-    raise last
+    raise last_error
 
 def run_evaluation():
+    """Evaluate faithfulness, answer relevancy, and context recall via LLM judge."""
     print("=" * 80)
     print("SEBI RAG Bot — LLM-as-judge Evaluation Pipeline (judge = GROQ_MODEL)")
     print("=" * 80)
@@ -125,27 +126,27 @@ def run_evaluation():
 
     print(f"Running pipeline on {len(TEST_DATASET)} benchmark questions...\n")
 
-    for idx, item in enumerate(TEST_DATASET, start=1):
-        q = item["question"]
-        gt = item["ground_truth"]
-        print(f"[{idx}/{len(TEST_DATASET)}] Query: {q}")
+    for index, item in enumerate(TEST_DATASET, start=1):
+        question = item["question"]
+        ground_truth = item["ground_truth"]
+        print(f"[{index}/{len(TEST_DATASET)}] Query: {question}")
 
         # 1. Execute agent graph
         response = graph.invoke({
-            "messages": [HumanMessage(content=q)],
+            "messages": [HumanMessage(content=question)],
             "next_agent": "",
             "sources": []
         })
         generated_answer = response["messages"][-1].content
         retrieved_sources = response.get("sources", [])
-        contexts = [s.get("text", "") for s in retrieved_sources]
+        contexts = [source.get("text", "") for source in retrieved_sources]
 
         # Rate limiting pause between Groq calls (~30 req/min free tier)
         time.sleep(1.0)
 
         # 2. Compute Faithfulness via LLM Judge:
         # Are the claims in the generated answer inferable from the retrieved context?
-        f_prompt = (
+        faithfulness_prompt = (
             "You are an expert evaluator. Evaluate FAITHFULNESS.\n"
             f"CONTEXT:\n{' '.join(contexts)}\n\n"
             f"ANSWER:\n{generated_answer}\n\n"
@@ -154,80 +155,78 @@ def run_evaluation():
             "Output ONLY a single floating point number like '0.95' or '1.0' and nothing else."
         )
         try:
-            f_resp = _judge(judge_llm, f_prompt)
-            # extract first float
-            import re
-            f_match = re.search(r"(\d+\.?\d*)", f_resp)
-            f_score = min(1.0, max(0.0, float(f_match.group(1)))) if f_match else None
-        except Exception as e:
-            print(f"  Warning evaluating faithfulness: {e}")
-            f_score = None
-        faithfulness_scores.append(f_score)
+            faithfulness_response = _judge(judge_llm, faithfulness_prompt)
+            faithfulness_match = re.search(r"(\d+\.?\d*)", faithfulness_response)
+            faithfulness_score = min(1.0, max(0.0, float(faithfulness_match.group(1)))) if faithfulness_match else None
+        except Exception as error:
+            print(f"  Warning evaluating faithfulness: {error}")
+            faithfulness_score = None
+        faithfulness_scores.append(faithfulness_score)
 
         time.sleep(1.0)
 
         # 3. Compute Answer Relevancy via LLM Judge:
         # Does the generated answer directly address the user's question?
-        r_prompt = (
+        relevancy_prompt = (
             "You are an expert evaluator. Evaluate ANSWER RELEVANCY.\n"
-            f"QUESTION:\n{q}\n\n"
+            f"QUESTION:\n{question}\n\n"
             f"ANSWER:\n{generated_answer}\n\n"
             "Question: Does the answer directly, accurately, and completely answer the specific question asked?\n"
             "Rate ANSWER RELEVANCY between 0.0 and 1.0 (1.0 = directly relevant and helpful, 0.0 = completely irrelevant).\n"
             "Output ONLY a single floating point number like '0.95' or '1.0' and nothing else."
         )
         try:
-            r_resp = _judge(judge_llm, r_prompt)
-            r_match = re.search(r"(\d+\.?\d*)", r_resp)
-            r_score = min(1.0, max(0.0, float(r_match.group(1)))) if r_match else None
-        except Exception as e:
-            print(f"  Warning evaluating relevancy: {e}")
-            r_score = None
-        relevancy_scores.append(r_score)
+            relevancy_response = _judge(judge_llm, relevancy_prompt)
+            relevancy_match = re.search(r"(\d+\.?\d*)", relevancy_response)
+            relevancy_score = min(1.0, max(0.0, float(relevancy_match.group(1)))) if relevancy_match else None
+        except Exception as error:
+            print(f"  Warning evaluating relevancy: {error}")
+            relevancy_score = None
+        relevancy_scores.append(relevancy_score)
 
         time.sleep(1.0)
 
         # 4. Compute Context Recall:
         # Does the retrieved context contain the ground truth facts?
-        c_prompt = (
+        recall_prompt = (
             "You are an expert evaluator. Evaluate CONTEXT RECALL.\n"
             f"RETRIEVED CONTEXT:\n{' '.join(contexts)}\n\n"
-            f"GROUND TRUTH:\n{gt}\n\n"
+            f"GROUND TRUTH:\n{ground_truth}\n\n"
             "Question: Are the key factual requirements from the GROUND TRUTH present in the RETRIEVED CONTEXT?\n"
             "Rate CONTEXT RECALL between 0.0 and 1.0 (1.0 = fully present, 0.0 = not retrieved at all).\n"
             "Output ONLY a single floating point number like '1.0' and nothing else."
         )
         try:
-            c_resp = _judge(judge_llm, c_prompt)
-            c_match = re.search(r"(\d+\.?\d*)", c_resp)
-            c_score = min(1.0, max(0.0, float(c_match.group(1)))) if c_match else None
-        except Exception as e:
-            print(f"  Warning evaluating context recall: {e}")
-            c_score = None
-        recall_scores.append(c_score)
+            recall_response = _judge(judge_llm, recall_prompt)
+            recall_match = re.search(r"(\d+\.?\d*)", recall_response)
+            recall_score = min(1.0, max(0.0, float(recall_match.group(1)))) if recall_match else None
+        except Exception as error:
+            print(f"  Warning evaluating context recall: {error}")
+            recall_score = None
+        recall_scores.append(recall_score)
 
-        print(f"  -> Faithfulness: {_f(f_score)} | Relevancy: {_f(r_score)} | Recall: {_f(c_score)}\n")
+        print(f"  -> Faithfulness: {_format_score(faithfulness_score)} | Relevancy: {_format_score(relevancy_score)} | Recall: {_format_score(recall_score)}\n")
 
         results.append({
             "id": item["id"],
-            "question": q,
-            "ground_truth": gt,
+            "question": question,
+            "ground_truth": ground_truth,
             "generated_answer": generated_answer,
-            "faithfulness": None if f_score is None else round(f_score, 4),
-            "answer_relevancy": None if r_score is None else round(r_score, 4),
-            "context_recall": None if c_score is None else round(c_score, 4),
+            "faithfulness": None if faithfulness_score is None else round(faithfulness_score, 4),
+            "answer_relevancy": None if relevancy_score is None else round(relevancy_score, 4),
+            "context_recall": None if recall_score is None else round(recall_score, 4),
             "answer_is_fallback": generated_answer.startswith("[Grounded Regulatory Extract]"),
-            "sources": [s.get("source") for s in retrieved_sources]
+            "sources": [source.get("source") for source in retrieved_sources]
         })
 
-    def _avg(xs):
-        ok = [x for x in xs if x is not None]
-        return (sum(ok) / len(ok)) if ok else None
+    def _avg(scores):
+        valid_scores = [score for score in scores if score is not None]
+        return (sum(valid_scores) / len(valid_scores)) if valid_scores else None
 
     n_failed = {
-        "faithfulness": sum(x is None for x in faithfulness_scores),
-        "answer_relevancy": sum(x is None for x in relevancy_scores),
-        "context_recall": sum(x is None for x in recall_scores),
+        "faithfulness": sum(score is None for score in faithfulness_scores),
+        "answer_relevancy": sum(score is None for score in relevancy_scores),
+        "context_recall": sum(score is None for score in recall_scores),
     }
     avg_faithfulness = _avg(faithfulness_scores)
     avg_relevancy = _avg(relevancy_scores)
@@ -236,42 +235,42 @@ def run_evaluation():
     print("=" * 80)
     print("FINAL EVALUATION METRICS REPORT")
     print("=" * 80)
-    def _line(name, avg, target, failed):
+    def _format_metric_line(name, avg, target, failed):
         if avg is None:
             return f"{name:<17}: n/a (all {failed} judge calls failed)"
         verdict = "PASSED" if avg > target else "FAIL"
         return f"{name:<17}: {avg:.4f} (Target: > {target}) -> {verdict} | judge calls failed: {failed}/{len(TEST_DATASET)}"
 
-    print(_line("Faithfulness", avg_faithfulness, 0.85, n_failed["faithfulness"]))
-    print(_line("Answer Relevancy", avg_relevancy, 0.80, n_failed["answer_relevancy"]))
-    print(_line("Context Recall", avg_recall, 0.85, n_failed["context_recall"]))
+    print(_format_metric_line("Faithfulness", avg_faithfulness, 0.85, n_failed["faithfulness"]))
+    print(_format_metric_line("Answer Relevancy", avg_relevancy, 0.80, n_failed["answer_relevancy"]))
+    print(_format_metric_line("Context Recall", avg_recall, 0.85, n_failed["context_recall"]))
     print("=" * 80)
 
-    def _ver(pkg):
+    def _get_version(package):
         try:
-            return metadata.version(pkg)
+            return metadata.version(package)
         except Exception:
             return None
 
-    def _r4(x):
-        return None if x is None else round(x, 4)
+    def _round4(value):
+        return None if value is None else round(value, 4)
 
-    corpus_texts = sorted(c.get("text", "") for c in get_retriever().chunks)
+    corpus_texts = sorted(chunk.get("text", "") for chunk in get_retriever().chunks)
     report_data = {
         "judge_model": model_name,
         "answer_model": model_name,
         "num_test_cases": len(TEST_DATASET),
-        "faithfulness": _r4(avg_faithfulness),
-        "answer_relevancy": _r4(avg_relevancy),
-        "context_recall": _r4(avg_recall),
+        "faithfulness": _round4(avg_faithfulness),
+        "answer_relevancy": _round4(avg_relevancy),
+        "context_recall": _round4(avg_recall),
         "judge_calls_failed": n_failed,
-        "answers_from_extract_fallback": sum(1 for r in results if r["answer_is_fallback"]),
-        "answers_with_no_sources": sum(1 for r in results if not r["sources"]),
+        "answers_from_extract_fallback": sum(1 for result in results if result["answer_is_fallback"]),
+        "answers_with_no_sources": sum(1 for result in results if not result["sources"]),
         "run": {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "python": platform.python_version(),
             "platform": platform.platform(),
-            "packages": {p: _ver(p) for p in ("langchain-groq", "langgraph", "fastembed", "qdrant-client", "rank-bm25")},
+            "packages": {package: _get_version(package) for package in ("langchain-groq", "langgraph", "fastembed", "qdrant-client", "rank-bm25")},
             "n_chunks": len(corpus_texts),
             "qdrant_mode": "cloud" if (os.getenv("QDRANT_URL") and os.getenv("QDRANT_API_KEY")) else "local ./qdrant_data",
             "corpus_sha256": hashlib.sha256("\n".join(corpus_texts).encode("utf-8")).hexdigest(),
