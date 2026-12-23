@@ -2,7 +2,7 @@
 
 **Status:** Partial   ·   **Demo:** none   ·   **Repo:** [GitHub](https://github.com/RaajitSingh1306/sebi-rag-bot)
 
-Answers questions on Indian securities, corporate governance, banking model risk, and data-privacy regulations with retrieved source passages (file and page), and routes market-risk queries to the [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform). On the current 4,489-chunk clause/heading-aware index, hybrid dense+BM25 retrieval reaches **10/12 Recall@5** (mean MRR `0.6208`) on the combined held-out benchmark vs `0.4319` MRR before clause-aware rechunking. Saved LLM-judge faithfulness (`0.738`, `eval/ragas_report.json`) is **stale** (captured on the earlier 3,868-chunk index before rechunking).
+Answers questions on Indian securities, corporate governance, banking model risk, and data-privacy regulations with retrieved source passages (file and page), and routes market-risk queries to the [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform). On the current 4,489-chunk clause/heading-aware index, hybrid dense+BM25 retrieval reaches **19/20 Recall@5** (MRR `0.8083`) on the 20-question **agent-written** Held-out 3 set (run once; not truly blind, as 7 of 20 questions share 6+ consecutive words with the source PDFs). On the earlier 12-question set (`HO-1..12`), it scored **10/12** (`0.6208` MRR vs `0.4319` pre-rechunk), though Held-out 2 is no longer clean because it was used to reject the 200-char overlap. Saved LLM-judge faithfulness (`0.738`, `eval/ragas_report.json`) is **stale** (captured on the earlier 3,868-chunk index before rechunking).
 
 ## Problem
 
