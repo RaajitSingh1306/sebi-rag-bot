@@ -1,0 +1,747 @@
+{
+  "metric": "Recall@5 & MRR on a HELD-OUT set (questions fixed before any held-out run)",
+  "k": 5,
+  "n_cases": 20,
+  "recall_at_k": 0.95,
+  "mrr": 0.8083,
+  "run": {
+    "timestamp_utc": "2026-12-23T05:33:58+00:00",
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "fastembed": null,
+      "rank-bm25": "0.2.2",
+      "qdrant-client": "1.20.0",
+      "numpy": "2.5.5"
+    },
+    "dense_active": true,
+    "n_chunks": 4489,
+    "corpus_sha256": "8706be4a5d4752d0cb2044efca940f0d563e0927558fa1a203abfcb2a1cd2d2e",
+    "retriever_py_sha256": "8a067957fc06c23e5656eec1f4f867d7e113eea06695fac77ca7c1535b6377cd",
+    "ingest_py_sha256": "728118fd3aaa5b65dfc409f15cf5ca0e911901e2c850aa4329abafbec7f5d1fb",
+    "questions_file_sha256": "45ae9565bda4100b8e6ef5f874353d4a28679e3910404f7b591e04db0b54d707",
+    "seed": "none (deterministic: no sampling, no training)"
+  },
+  "details": [
+    {
+      "id": "HO-13",
+      "query": "Under the DPDP Act, what power does the Central Government have regarding cross-border transfer of personal data?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "restrict the transfer of personal data by a data fiduciary for processing to such country or territory outside india",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8055,
+          "snippet": "[dpdp act 2023 | chapter iv | section 16] section 16. (1)the central government "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7655,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7605,
+          "snippet": "[dpdp act 2023 | chapter ix | section 37] section 37. (1)the central government "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7531,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7489,
+          "snippet": "[dpdp act 2023 | chapter iv | section 17: exemptions] processing by the central "
+        }
+      ]
+    },
+    {
+      "id": "HO-14",
+      "query": "What must the Data Protection Board do if it finds insufficient grounds to proceed with an inquiry?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "close the proceedings",
+      "n_target_chunks_in_corpus": 2,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.7428,
+          "snippet": "[dpdp act 2023 | chapter vi | section 28: board] thereunder. (3) the board shall"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4862,
+          "snippet": "[dpdp act 2023 | chapter vi | section 28: board] section 28: board. (1) the boar"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.454,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4529,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4518,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        }
+      ]
+    },
+    {
+      "id": "HO-15",
+      "query": "Under the DPDP Act, can a civil court entertain a suit over a matter the Board is empowered to decide?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "no civil court shall have the jurisdiction to entertain any suit",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8286,
+          "snippet": "[dpdp act 2023 | chapter ix | section 38] being in force, the provision of this "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5972,
+          "snippet": "[dpdp act 2023 | chapter vii | section 30] section 30. (1) an order passed by th"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5464,
+          "snippet": "[dpdp act 2023 | chapter vii | section 30] civil court shall execute the order a"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5092,
+          "snippet": "[dpdp act 2023 | chapter vi | section 28: board] for ascertaining whether such p"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.4938,
+          "snippet": "[dpdp act 2023 | chapter ix] miscellaneous protection of action taken in good fa"
+        }
+      ]
+    },
+    {
+      "id": "HO-16",
+      "query": "In the event of a conflict between the DPDP Act and another law in force, which law prevails?",
+      "expected_source": "dpdpa_2023.pdf",
+      "target_phrase": "the provision of this act shall prevail to the extent of such conflict",
+      "n_target_chunks_in_corpus": 2,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.8509,
+          "snippet": "[dpdp act 2023 | chapter ix | section 38] section 38. (1) the provisions of this"
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.6264,
+          "snippet": "[dpdp act 2023 | chapter ix | section 38] being in force, the provision of this "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5866,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5835,
+          "snippet": "[dpdp act 2023 | chapter iv | section 17: exemptions] by a court or tribunal or "
+        },
+        {
+          "source": "dpdpa_2023.pdf",
+          "score": 0.5725,
+          "snippet": "[dpdp act 2023 | schedule to the constitution and providing the contact details "
+        }
+      ]
+    },
+    {
+      "id": "HO-17",
+      "query": "How does the RBI draft define explainability of a model?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "property of a model to express important factors influencing its results",
+      "n_target_chunks_in_corpus": 3,
+      "hit": true,
+      "rank": 3,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7682,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 54] vulnerabilit"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6816,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 54] which are re"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6595,
+          "snippet": "[rbi model risk guidance | chapter \u2013 i - preliminary | para 7] para 7. in this g"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6283,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 26] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6217,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 42] "
+        }
+      ]
+    },
+    {
+      "id": "HO-18",
+      "query": "What must a regulated entity define and document before starting model development under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "define and document the rationale and objectives of using the model",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7533,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 26] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6631,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 28] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.66,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 42] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6428,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 27] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6198,
+          "snippet": "[rbi model risk guidance | chapter \u2013 i - preliminary | para 7] of outputs). (iii"
+        }
+      ]
+    },
+    {
+      "id": "HO-19",
+      "query": "What additional factors must an RE consider when assigning a risk tier to an AI model under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "extent of reliance and the level of autonomy placed on the model outputs",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.8354,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 52: model risk m"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6907,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 53] para 53. for"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6756,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 49: b.1 risk man"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6608,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management | para 20: mode"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6479,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management | para 17] para"
+        }
+      ]
+    },
+    {
+      "id": "HO-20",
+      "query": "Which models must the Board Committee oversee monitoring of under the RBI draft?",
+      "expected_source": "rbi_model_risk_guidance_draft_2026.pdf",
+      "target_phrase": "oversee monitoring of models approved with exceptions, third party models, and models involving ai",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.7373,
+          "snippet": "[rbi model risk guidance | chapter \u2013 ii - governance | para 12] para 12. thermcb"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6799,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iv - model lifecycle management | para 37] "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.6084,
+          "snippet": "[rbi model risk guidance | chapter \u2013 v - specific models | para 56] para 56. an "
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5643,
+          "snippet": "[rbi model risk guidance | chapter \u2013 ii - governance | para 9] para 9. an re sho"
+        },
+        {
+          "source": "rbi_model_risk_guidance_draft_2026.pdf",
+          "score": 0.5512,
+          "snippet": "[rbi model risk guidance | chapter \u2013 iii - model risk management | para 22] para"
+        }
+      ]
+    },
+    {
+      "id": "HO-21",
+      "query": "Under SEBI ICDR, what average operating profit must an issuer have over the preceding three years to be eligible for an IPO?",
+      "expected_source": "sebi_icdr_2018.pdf",
+      "target_phrase": "average operating profit of at least fifteen crore rupees",
+      "n_target_chunks_in_corpus": 2,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7711,
+          "snippet": "[sebi icdr | scheduled commercial bank or public financial institution or system"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7526,
+          "snippet": "[sebi icdr | chapter ii - initial public offer on main board | regulation 6: eli"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6878,
+          "snippet": "[sebi icdr | chapter ii - initial public offer on main board | regulation 6: eli"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6537,
+          "snippet": "[sebi icdr | scheduled commercial bank or public financial institution or system"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6195,
+          "snippet": "[sebi icdr | schedule xiii, the issuer may offer the specified securities to its"
+        }
+      ]
+    },
+    {
+      "id": "HO-22",
+      "query": "Under SEBI ICDR, when does the fifty per cent limit on monetary assets not apply to an IPO?",
+      "expected_source": "sebi_icdr_2018.pdf",
+      "target_phrase": "initial public offer is made entirely through an offer for sale",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 2,
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.8472,
+          "snippet": "[sebi icdr | chapter ii - initial public offer on main board | regulation 6: eli"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7505,
+          "snippet": "[sebi icdr | chapter ii - initial public offer on main board | regulation 6: eli"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.7003,
+          "snippet": "[sebi icdr | chapter ii - initial public offer on main board | regulation 6: eli"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6116,
+          "snippet": "[sebi icdr | scheduled commercial bank or public financial institution or system"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.5452,
+          "snippet": "[sebi icdr | schedule xvi - nature of changes in the offer document requiring] a"
+        }
+      ]
+    },
+    {
+      "id": "HO-23",
+      "query": "Under SEBI ICDR, for how long is pre-preferential allotment shareholding locked in from the relevant date?",
+      "expected_source": "sebi_icdr_2018.pdf",
+      "target_phrase": "locked-in from the relevant date up to a period of",
+      "n_target_chunks_in_corpus": 2,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.8336,
+          "snippet": "[sebi icdr | chapter v \u2013 preferential issue | regulation 167: lock-in] shall not"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.8176,
+          "snippet": "[sebi icdr | chapter v \u2013 preferential issue | regulation 167: lock-in] be locked"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6577,
+          "snippet": "[sebi icdr | chapter v \u2013 preferential issue | regulation 167: lock-in] on stock "
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6502,
+          "snippet": "[sebi icdr | chapter ix (initial public offer by small and medium enterprises) o"
+        },
+        {
+          "source": "sebi_icdr_2018.pdf",
+          "score": 0.6483,
+          "snippet": "[sebi icdr | chapter v \u2013 preferential issue | regulation 167: lock-in] cent. of "
+        }
+      ]
+    },
+    {
+      "id": "HO-24",
+      "query": "Who serves as the secretary to the audit committee under SEBI LODR?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "company secretary shall act as the secretary to the audit committee",
+      "n_target_chunks_in_corpus": 3,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8548,
+          "snippet": "[sebi lodr | chapter iv | regulation 18: audit committee] independent director a"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8377,
+          "snippet": "[sebi lodr | schedule xi, for obtaining the no-objection letter, before filing o"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8372,
+          "snippet": "[sebi lodr | schedule xi, for obtaining the no-objection letter, before filing o"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7465,
+          "snippet": "[sebi lodr | chapter iv | regulation 18: audit committee] third of the members o"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7021,
+          "snippet": "[sebi lodr | schedule xi, for obtaining the no-objection letter, before filing o"
+        }
+      ]
+    },
+    {
+      "id": "HO-25",
+      "query": "Who must chair the audit committee and attend the AGM to answer shareholder queries under SEBI LODR?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "chairperson of the audit committee shall be an independent director",
+      "n_target_chunks_in_corpus": 2,
+      "hit": true,
+      "rank": 2,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8822,
+          "snippet": "[sebi lodr | chapter iv | regulation 18: audit committee] independent director a"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8142,
+          "snippet": "[sebi lodr | schedule xi, for obtaining the no-objection letter, before filing o"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7892,
+          "snippet": "[sebi lodr | schedule xi, for obtaining the no-objection letter, before filing o"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7761,
+          "snippet": "[sebi lodr | chapter iv | regulation 19: nomination and remuneration committee] "
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7557,
+          "snippet": "[sebi lodr | schedule xi, for obtaining the no-objection letter, before filing o"
+        }
+      ]
+    },
+    {
+      "id": "HO-26",
+      "query": "Within how many days from the end of the last quarter of the financial year must a listed entity submit standalone financial results under LODR?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "within sixty days from the end of the quarter",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 2,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8625,
+          "snippet": "[sebi lodr | schedule iii, is maintained in the structured digital database of t"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8401,
+          "snippet": "[sebi lodr | chapter v | regulation 51] forty- five days from the end of the qua"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7945,
+          "snippet": "[sebi lodr | schedule iii, is maintained in the structured digital database of t"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7857,
+          "snippet": "[sebi lodr | schedule iii, is maintained in the structured digital database of t"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7802,
+          "snippet": "[sebi lodr | chapter v | regulation 51] such events or information which have be"
+        }
+      ]
+    },
+    {
+      "id": "HO-27",
+      "query": "To whom else must entities with listed debt securities send a copy of their financial results under SEBI LODR?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "copy of the financial results submitted to stock exchanges shall also be provided to debenture trustee",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8189,
+          "snippet": "[sebi lodr | chapter v | regulation 51] forty- five days from the end of the qua"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7836,
+          "snippet": "[sebi lodr | chapter v | regulation 51] nature of security created and maintaine"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7458,
+          "snippet": "[sebi lodr | chapter iv | regulation 23: related party transactions] transaction"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7433,
+          "snippet": "[sebi lodr | schedule iii, is maintained in the structured digital database of t"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.7277,
+          "snippet": "[sebi lodr | schedule iii, is maintained in the structured digital database of t"
+        }
+      ]
+    },
+    {
+      "id": "HO-28",
+      "query": "Under SEBI LODR, which events are deemed to be material events requiring disclosure under Regulation 30?",
+      "expected_source": "sebi_lodr_2015.pdf",
+      "target_phrase": "events specified in para a of part a of schedule iii are deemed to be material events",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.905,
+          "snippet": "[sebi lodr | chapter iv | regulation 30: disclosure of events or information] re"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.8098,
+          "snippet": "[sebi lodr | schedule iii] part a: disclosures of events or information: specifi"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.75,
+          "snippet": "[sebi lodr | chapter vii | regulation 68: disclosure of material events or infor"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6838,
+          "snippet": "[sebi lodr | schedule iii, is maintained in the structured digital database of t"
+        },
+        {
+          "source": "sebi_lodr_2015.pdf",
+          "score": 0.6546,
+          "snippet": "[sebi lodr | chapter viii | regulation 87b: intimations and disclosure of events"
+        }
+      ]
+    },
+    {
+      "id": "HO-29",
+      "query": "What shareholding threshold allows an acquirer to make a voluntary open offer under SEBI SAST?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "twenty-five per cent or more but less than the maximum permissible non-public shareholding",
+      "n_target_chunks_in_corpus": 1,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8964,
+          "snippet": "[sebi sast | chapter -ii | regulation 6: voluntary offer] regulation 6: voluntar"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8866,
+          "snippet": "[sebi sast | chapter -ii | regulation 6: voluntary offer] after completion of th"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8248,
+          "snippet": "[sebi sast | chapter -ii | regulation 8 of these regulations and the indicative "
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.805,
+          "snippet": "[sebi sast | chapter -ii | regulation 6: voluntary offer] to voluntarily make a "
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8003,
+          "snippet": "[sebi sast | chapter -ii | regulation 3 and the provisions of these regulations "
+        }
+      ]
+    },
+    {
+      "id": "HO-30",
+      "query": "What interest rate must an acquirer pay to accepting shareholders for delayed payment under SEBI SAST?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "at the rate of ten per cent per annum",
+      "n_target_chunks_in_corpus": 4,
+      "hit": true,
+      "rank": 3,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8547,
+          "snippet": "[sebi sast | chapter - vi | section 11b or section 11d of the act, including,\u2014] "
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7785,
+          "snippet": "[sebi sast | scheduled commercial bank, the acquirer shall while opening the acc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7345,
+          "snippet": "[sebi sast | scheduled commercial bank, the acquirer shall while opening the acc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7242,
+          "snippet": "[sebi sast | scheduled commercial bank, the acquirer shall while opening the acc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.6994,
+          "snippet": "[sebi sast | chapter - vi | section 11b or section 11d of the act, including,\u2014] "
+        }
+      ]
+    },
+    {
+      "id": "HO-31",
+      "query": "Within how many working days must a promoter disclose invocation or release of encumbrance of shares under SEBI SAST?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "within seven working days",
+      "n_target_chunks_in_corpus": 3,
+      "hit": true,
+      "rank": 1,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8812,
+          "snippet": "[sebi sast | chapter - v] disclosure requirement shall not be applicable where s"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.6472,
+          "snippet": "[sebi sast | chapter - v] as the case may be to,\u2014 (a) every stock exchange where"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.6234,
+          "snippet": "[sebi sast | chapter - v] (issue of capital and disclosure requirements) regulat"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.6047,
+          "snippet": "[sebi sast | chapter - v] where the shares of the target company are listed; and"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.5929,
+          "snippet": "[sebi sast | chapter \u2013 iii | regulation 15, not later than five working days of "
+        }
+      ]
+    },
+    {
+      "id": "HO-32",
+      "query": "When must a public announcement of an open offer under Regulation 3 or 4 be made under SEBI SAST?",
+      "expected_source": "sebi_sast_regulations.pdf",
+      "target_phrase": "on the date of agreeing to acquire shares or voting rights in, or control over the target company",
+      "n_target_chunks_in_corpus": 1,
+      "hit": false,
+      "rank": null,
+      "top_retrieved": [
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.8777,
+          "snippet": "[sebi sast | chapter \u2013 iii | regulation 10, shall be made not later than the nin"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7864,
+          "snippet": "[sebi sast | chapter -ii | regulation 3 and the provisions of these regulations "
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.776,
+          "snippet": "[sebi sast | scheduled commercial bank, the acquirer shall while opening the acc"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.774,
+          "snippet": "[sebi sast | chapter \u2013 iii | regulation 10, shall be made not later than the nin"
+        },
+        {
+          "source": "sebi_sast_regulations.pdf",
+          "score": 0.7727,
+          "snippet": "[sebi sast | chapter -ii | regulation 5a] the detailed public statement was made"
+        }
+      ]
+    }
+  ]
+}

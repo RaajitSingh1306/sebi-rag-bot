@@ -1,6 +1,6 @@
 # SEBI RAG Bot — Compliance & Volatility Q&A
 
-**Status:** Partial   ·   **Demo:** none (live Render link removed pending Qdrant Cloud re-ingestion and re-evaluation on the 4,489-chunk index)
+**Status:** Partial   ·   **Demo:** none
 
 Answers questions on Indian securities, corporate governance, banking model risk, and data-privacy regulations with retrieved source passages (file and page), and routes market-risk queries to the [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform). On the current 4,489-chunk clause/heading-aware index, hybrid dense+BM25 retrieval reaches **10/12 Recall@5** (mean MRR `0.6208`) on the combined held-out benchmark vs `0.4319` MRR before clause-aware rechunking. Saved LLM-judge faithfulness (`0.738`, `eval/ragas_report.json`) is **stale** (captured on the earlier 3,868-chunk index before rechunking).
 
@@ -28,7 +28,7 @@ Five official Indian regulatory PDFs in `data/` (829 pages total → 4,489 chunk
 - **Extraction & cleaning** (`scripts/ingest_docs.py`): PyMuPDF text layer only; strips running gazette headers and small-font amendment footnotes (`< 0.92×` body size).
 - **Chunking:** Cross-page clause- and heading-aware chunks prefixed with `[Doc | Chapter | Regulation Heading]`, 720-char target budget, 110-char overlap trimmed to whole words via `_word_safe_tail()`.
 - **Indexing:** Dense embeddings via `fastembed` (`all-MiniLM-L6-v2`, 384-dim) in Qdrant (`sebi_rbi_docs`, cloud or local `./qdrant_data`), plus in-memory `BM25Okapi` (custom English stop-word filter, no stemming) built at startup.
-- **Eval split & leakage checks:** Dev set `RC-01..11` (tuned on — regression check only), Held-out 1 `HO-1..6` (partly used for diagnosis), Held-out 2 `HO-7..12` (clean held-out benchmark).
+- **Eval split & leakage checks:** Dev set `RC-01..11` (tuned on — regression check only), Held-out 1 `HO-1..6` (partly used for diagnosis), Held-out 2 `HO-7..12` (used to reject the 200-char overlap; no longer clean), Held-out 3 `HO-13..32` (agent-written from PDF text without running the retriever, committed before eval, run once — not truly blind, may share wording with the source).
 
 ## Data limitations
 
@@ -108,10 +108,10 @@ Hit = a top-5 chunk from the expected PDF contains the target statutory phrase. 
 |---|:---:|:---:|:---:|---|---|
 | Dev set RC-01..11 | 11 | 9/11 (0.8182) | 0.6818 | tuned on: regression check only | `eval/retrieval_report.json` |
 | Held-out 1, HO-1..6 | 6 | 5/6 (0.8333) | 0.5417 | partly used for diagnosis | `eval/heldout1_clause.json` |
-| Held-out 2, HO-7..12 | 6 | 5/6 (0.8333) | 0.7000 | clean held-out benchmark | `eval/heldout2_clause.json` |
-| **Held-out 1+2** | 12 | **10/12** | **0.6208** (mean of the two runs) | headline retrieval benchmark | `eval/heldout1_clause.json`, `eval/heldout2_clause.json` |
+| Held-out 2, HO-7..12 | 6 | 5/6 (0.8333) | 0.7000 | used to reject 200-char overlap; no longer clean | `eval/heldout2_clause.json` |
+| **Held-out 3, HO-13..32** | 20 | **19/20 (0.9500)** | **0.8083** | **agent-written, run once (committed `7436a45`, SHA-256 `45ae9565bd`)** | `eval/heldout3_clause.json` |
 
-Cross-page clause/heading-aware chunking (`[Doc | Chapter | Regulation Heading]` prefix, 720-char clause budget, 110-char word-safe overlap) resolved the prior `RC-01` cross-page split (now Rank 1) and the `RAG-04` / `RC-04` LODR Reg 17/62D mid-clause truncation (now Rank 1), lifting combined Held-out MRR from `0.4319` to `0.6208`. Remaining misses at k=5: RC-02, RC-03, HO-6, HO-11.
+Held-out 3 (`eval/heldout3_questions.txt`) was written from the PDF text by an agent without running the retriever and committed before a single evaluation run. Because the questions were derived from the PDF text, they may share wording with the source passages (19/20 is well above the earlier 10/12). No retrieval changes were made afterwards. Remaining misses at k=5: RC-02, RC-03, HO-6, HO-11, HO-32.
 
 ### Generation quality (custom LLM judge; `scripts/eval_rag.py`)
 
@@ -128,14 +128,14 @@ Saved Groq LLM-judge run (`eval/ragas_report.json`, `openai/gpt-oss-120b`, `2026
 | Claim | Evidence file | Caveat |
 |---|---|---|
 | Clause/heading-aware ingestion produces 4489 chunks across 5 official Indian regulatory PDFs (829 pages) | `scripts/ingest_docs.py`, `eval/retrieval_report.json` | RBI text is the June 2026 draft MRM guidance; plain-text PyMuPDF layer |
-| Held-out Recall@5 is 10/12 with mean MRR 0.6208 (clean Held-out 2 MRR 0.7000) | `eval/heldout1_clause.json`, `eval/heldout2_clause.json` | Small evaluation sets (12 held-out, 11 dev); exact-phrase hit definition |
+| Agent-written Held-out 3 (run once) Recall@5 is 19/20 (0.9500) with MRR 0.8083 | `eval/heldout3_clause.json` | Committed before eval (`7436a45`), may share wording with source PDFs; Held-out 2 is no longer clean (used for overlap decision) |
 | LODR Reg 17 / 62D board-composition clause is never truncated mid-sentence (`>=50%` non-executive preserved) | `tests/test_retriever.py`, `tests/test_agents.py` | Saved `eval/ragas_report.json` is from the pre-rechunk Groq run; refresh requires live Groq API access |
 | `/health` reports Qdrant readiness (`qdrant_ok`, `chunks_loaded`) and degrades cleanly when empty | `backend/main.py`, `tests/test_api.py` | Local `./qdrant_data` supports single-process lock; multi-worker deploys use Qdrant Cloud |
 | 22/22 unit & API tests run 100% offline with 0 skips and no HuggingFace/Groq network calls | `tests/conftest.py`, `.github/workflows/ci.yml` | Deterministic projection embedder used in offline unit tests |
 <!-- EVAL_RESULTS:END -->
 
 **What didn't work:**
-- **Larger chunk overlap (64 → 200 chars):** helped the dev set but hurt clean Held-out 2 (`5/6 → 3/6`); reverted (`eval/history/dev_overlap200.json`).
+- **Larger chunk overlap (64 → 200 chars):** helped the dev set but hurt Held-out 2 (`5/6 → 3/6`); reverted (`eval/history/dev_overlap200.json`), which also means Held-out 2 is no longer a clean held-out set.
 - **First relevance floor (fused score 0.35):** let 11 of 12 off-topic queries through; switched to top dense cosine `>= 0.40`.
 - **Single-retriever fusion bug:** candidates found by only one retriever originally scored 0 on the other signal; fixing it lifted dev Recall@5 from `8/11` to `9/11` (`eval/history/dev_pre_fusion.json`, `dev_post_fusion.json`).
 - **Remaining misses & stale LLM judge:** `RC-02`, `RC-03`, `HO-6`, and `HO-11` still miss at `k=5`; generation metrics remain below target and pre-rechunk.
