@@ -1,0 +1,20 @@
+HO-13 | Under the DPDP Act, what power does the Central Government have regarding cross-border transfer of personal data? | dpdpa_2023.pdf | restrict the transfer of personal data by a Data Fiduciary for processing to such country or territory outside India
+HO-14 | What must the Data Protection Board do if it finds insufficient grounds to proceed with an inquiry? | dpdpa_2023.pdf | close the proceedings
+HO-15 | Under the DPDP Act, can a civil court entertain a suit over a matter the Board is empowered to decide? | dpdpa_2023.pdf | No civil court shall have the jurisdiction to entertain any suit
+HO-16 | In the event of a conflict between the DPDP Act and another law in force, which law prevails? | dpdpa_2023.pdf | the provision of this Act shall prevail to the extent of such conflict
+HO-17 | How does the RBI draft define explainability of a model? | rbi_model_risk_guidance_draft_2026.pdf | property of a model to express important factors influencing its results
+HO-18 | What must a regulated entity define and document before starting model development under the RBI draft? | rbi_model_risk_guidance_draft_2026.pdf | define and document the rationale and objectives of using the model
+HO-19 | What additional factors must an RE consider when assigning a risk tier to an AI model under the RBI draft? | rbi_model_risk_guidance_draft_2026.pdf | extent of reliance and the level of autonomy placed on the model outputs
+HO-20 | Which models must the Board Committee oversee monitoring of under the RBI draft? | rbi_model_risk_guidance_draft_2026.pdf | oversee monitoring of models approved with exceptions, third party models, and models involving AI
+HO-21 | Under SEBI ICDR, what average operating profit must an issuer have over the preceding three years to be eligible for an IPO? | sebi_icdr_2018.pdf | average operating profit of at least fifteen crore rupees
+HO-22 | Under SEBI ICDR, when does the fifty per cent limit on monetary assets not apply to an IPO? | sebi_icdr_2018.pdf | initial public offer is made entirely through an offer for sale
+HO-23 | Under SEBI ICDR, for how long is pre-preferential allotment shareholding locked in from the relevant date? | sebi_icdr_2018.pdf | locked-in from the relevant date up to a period of
+HO-24 | Who serves as the secretary to the audit committee under SEBI LODR? | sebi_lodr_2015.pdf | Company Secretary shall act as the secretary to the audit committee
+HO-25 | Who must chair the audit committee and attend the AGM to answer shareholder queries under SEBI LODR? | sebi_lodr_2015.pdf | chairperson of the audit committee shall be an independent director
+HO-26 | Within how many days from the end of the last quarter of the financial year must a listed entity submit standalone financial results under LODR? | sebi_lodr_2015.pdf | within sixty days from the end of the quarter
+HO-27 | To whom else must entities with listed debt securities send a copy of their financial results under SEBI LODR? | sebi_lodr_2015.pdf | copy of the financial results submitted to stock exchanges shall also be provided to Debenture Trustee
+HO-28 | Under SEBI LODR, which events are deemed to be material events requiring disclosure under Regulation 30? | sebi_lodr_2015.pdf | Events specified in Para A of Part A of Schedule III are deemed to be material events
+HO-29 | What shareholding threshold allows an acquirer to make a voluntary open offer under SEBI SAST? | sebi_sast_regulations.pdf | twenty-five per cent or more but less than the maximum permissible non-public shareholding
+HO-30 | What interest rate must an acquirer pay to accepting shareholders for delayed payment under SEBI SAST? | sebi_sast_regulations.pdf | at the rate of ten per cent per annum
+HO-31 | Within how many working days must a promoter disclose invocation or release of encumbrance of shares under SEBI SAST? | sebi_sast_regulations.pdf | within seven working days
+HO-32 | When must a public announcement of an open offer under Regulation 3 or 4 be made under SEBI SAST? | sebi_sast_regulations.pdf | on the date of agreeing to acquire shares or voting rights in, or control over the target company
