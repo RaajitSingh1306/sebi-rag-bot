@@ -1,6 +1,6 @@
 # SEBI RAG Bot — Compliance & Volatility Q&A
 
-**Status:** Partial   ·   **Demo:** none
+**Status:** Partial   ·   **Demo:** none   ·   **Repo:** [GitHub](https://github.com/RaajitSingh1306/sebi-rag-bot)
 
 Answers questions on Indian securities, corporate governance, banking model risk, and data-privacy regulations with retrieved source passages (file and page), and routes market-risk queries to the [Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform). On the current 4,489-chunk clause/heading-aware index, hybrid dense+BM25 retrieval reaches **10/12 Recall@5** (mean MRR `0.6208`) on the combined held-out benchmark vs `0.4319` MRR before clause-aware rechunking. Saved LLM-judge faithfulness (`0.738`, `eval/ragas_report.json`) is **stale** (captured on the earlier 3,868-chunk index before rechunking).
 
